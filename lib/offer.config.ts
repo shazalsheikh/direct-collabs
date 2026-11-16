@@ -167,7 +167,7 @@ export const GUARANTEE: {
       "The ad must be approved by Meta and delivering for the full 7 days.",
       "Daily budget of at least Rs 500 for those 7 days.",
       "Refund request within 14 days of purchase with Ads Manager and WhatsApp screenshots.",
-      "You can ask for a refund only once.",
+      "We refund within 48 hours of your screenshots.",
     ],
   },
   standard: {
