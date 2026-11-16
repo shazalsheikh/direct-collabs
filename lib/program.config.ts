@@ -37,7 +37,7 @@ export const PROGRAM = {
       "Complete all 8 modules before you launch.",
       `Run the ad at least Rs ${AD_BUDGET.minPerDay} a day for the 7 days after it goes live.`,
       "WhatsApp support, 24/7, if you get stuck anywhere.",
-      "One refund per person.",
+      "You can ask for a refund only once.",
     ],
   },
 };
