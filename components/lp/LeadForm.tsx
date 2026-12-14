@@ -77,7 +77,7 @@ export function LeadForm({ plan }: { plan: PlanKey }) {
   if (done) {
     return (
       <div className="rounded-2xl border border-line bg-sand p-6 text-center" role="status">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-olive">Got it</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-rose">Got it</p>
         <p className="mt-2 font-serif text-3xl text-navy">Thank you{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}.</p>
         <p className="mt-3 text-muted">We&apos;ll look at your page and message you on WhatsApp within 24 hours.</p>
         {wa && (

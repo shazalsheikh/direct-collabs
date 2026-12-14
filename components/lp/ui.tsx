@@ -15,7 +15,7 @@ export function Block({ id, children, tone = "paper", className = "" }: { id?: s
 }
 
 export function Kicker({ children }: { children: ReactNode }) {
-  return <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-olive">{children}</p>;
+  return <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-rose">{children}</p>;
 }
 
 /** Serif headline with one italic accent phrase, the way the reference sites do it. */
@@ -26,7 +26,7 @@ export function Title({ children, accent, className = "" }: { children: ReactNod
       {accent && (
         <>
           {" "}
-          <em className="text-olive">{accent}</em>
+          <em className="text-rose">{accent}</em>
         </>
       )}
     </h2>
@@ -39,7 +39,7 @@ export function Lead({ children, className = "" }: { children: ReactNode; classN
 
 export function Check({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <svg className={`shrink-0 text-olive ${className}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg className={`shrink-0 text-rose ${className}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <circle cx="10" cy="10" r="9" fill="currentColor" opacity="0.12" />
       <path d="M6 10.5l2.6 2.6L14 7.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

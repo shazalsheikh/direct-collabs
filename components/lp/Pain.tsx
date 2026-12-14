@@ -24,7 +24,7 @@ export function Pain() {
           <p>Meanwhile, bigger creators get collabs every week.</p>
           <p className="text-muted">It isn&apos;t their content. It isn&apos;t luck. Brand owners just see them everywhere.</p>
           <p>
-            <em className="text-olive">Now they can see you too.</em>
+            <em className="text-rose">Now they can see you too.</em>
           </p>
         </div>
       </div>

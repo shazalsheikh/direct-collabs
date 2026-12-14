@@ -105,7 +105,7 @@ function LeadDialog({ plan, onPlanChange, onClose }: { plan: PlanKey; onPlanChan
       <div ref={panel} className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[1.5rem] bg-paper p-5 sm:max-w-xl sm:rounded-[1.5rem] sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-olive">Get started</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-rose">Get started</p>
             <h2 id="lead-title" className="mt-1 font-serif text-3xl text-navy">
               Tell us about your page
             </h2>

@@ -17,12 +17,13 @@
   --color-coral: #ff4d3d;
 
   /* Landing page (light, calm, trust-first). Used only under .lp */
-  --color-paper: #faf7f0;
-  --color-sand: #f2ede2;
-  --color-line: #e4ddce;
-  --color-navy: #15181e;
-  --color-muted: #5a6070;
-  --color-olive: #4e6e00;
+  --color-paper: #fcf8f5;
+  --color-sand: #f7ede9;
+  --color-line: #ecdfd9;
+  --color-navy: #17151c;
+  --color-muted: #66606b;
+  --color-rose: #b8325f;
+  --color-blush: #fbe4ea;
 
   --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;

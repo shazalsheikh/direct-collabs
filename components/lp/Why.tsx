@@ -16,7 +16,7 @@ export function Why() {
       <ol className="mt-10 grid gap-4 md:grid-cols-3">
         {POINTS.map((p, i) => (
           <li key={p.title} className="rounded-2xl border border-line bg-white p-6">
-            <span className="font-serif text-3xl text-olive">{i + 1}</span>
+            <span className="font-serif text-3xl text-rose">{i + 1}</span>
             <p className="mt-3 text-lg font-semibold text-navy">{p.title}</p>
             <p className="mt-2 text-[15px] leading-relaxed text-muted">{p.body}</p>
           </li>
