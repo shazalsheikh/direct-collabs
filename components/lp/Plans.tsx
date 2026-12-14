@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SERVICE_PLANS, AD_SPEND, SERVICE_GUARANTEE, type PlanKey } from "@/lib/plans.config";
 import { rs } from "@/lib/format";
-import { Check, Kicker, Title, Wrap } from "./ui";
+import { Check, Kicker, Seal, Shield, Title, Wrap } from "./ui";
 import { LeadForm } from "./LeadForm";
 
 /**
@@ -42,6 +42,9 @@ export function Plans() {
                 </li>
               ))}
             </ul>
+            <p className="mt-6 flex items-center gap-2 rounded-xl bg-blush px-3 py-2.5 text-[14px] font-semibold text-rose">
+              <Shield className="h-5 w-5" /> 10 requests in 7 days, or your money back
+            </p>
             <button type="button" onClick={() => setOpen("full")} className="mt-8 flex min-h-13 w-full items-center justify-center rounded-pill bg-navy text-[15px] font-semibold text-white transition-colors hover:bg-black">
               Choose pay in full
             </button>
@@ -63,17 +66,27 @@ export function Plans() {
                 </li>
               ))}
             </ul>
+            <p className="mt-6 flex items-center gap-2 rounded-xl bg-blush px-3 py-2.5 text-[14px] font-semibold text-rose">
+              <Shield className="h-5 w-5" /> 10 requests in 7 days, or your money back
+            </p>
             <button type="button" onClick={() => setOpen("installments")} className="mt-8 flex min-h-13 w-full items-center justify-center rounded-pill border border-navy text-[15px] font-semibold text-navy transition-colors hover:bg-sand">
               Choose installments
             </button>
           </article>
         </div>
 
-        <div className="mt-6 grid gap-3 text-[14px] sm:grid-cols-3">
+        <a href="#guarantee" className="mt-6 flex flex-col items-center gap-5 rounded-[1.5rem] bg-navy p-6 text-white sm:flex-row sm:p-7">
+          <Seal size="sm" />
+          <div className="text-center sm:text-left">
+            <p className="font-serif text-2xl leading-snug sm:text-3xl">
+              {SERVICE_GUARANTEE.requests} brand requests in {SERVICE_GUARANTEE.days} days. <em className="text-lime">Or every rupee back.</em>
+            </p>
+            <p className="mt-1 text-[14px] text-white/60">Both plans are covered. See the details below.</p>
+          </div>
+        </a>
+
+        <div className="mt-4 grid gap-3 text-[14px] sm:grid-cols-2">
           <p className="rounded-xl bg-sand px-4 py-3 text-navy">{AD_SPEND.line}</p>
-          <p className="rounded-xl bg-sand px-4 py-3 text-navy">
-            Guarantee: {SERVICE_GUARANTEE.requests} brand requests in {SERVICE_GUARANTEE.days} days, or your money back.
-          </p>
           <p className="rounded-xl bg-sand px-4 py-3 text-navy">No payment on this page. We message you on WhatsApp within 24 hours.</p>
         </div>
       </Wrap>

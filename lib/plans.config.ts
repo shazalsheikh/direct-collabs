@@ -37,7 +37,7 @@ export const AD_SPEND = {
   minPerDay: 500,
   /** 30 days at the minimum. Used for the honest total on the math card. */
   perMonthAtMin: 15000,
-  line: "Ad spend is separate: from Rs 500 a day, paid directly to Meta from your own card. It never comes to us.",
+  line: "Your ad budget is separate. You pay it straight to Meta from your own card. It never comes to us.",
 };
 
 export const SERVICE_GUARANTEE = {
@@ -47,10 +47,10 @@ export const SERVICE_GUARANTEE = {
   conditions: [
     "You film the one short video from our script.",
     "Your ad is approved by Meta and runs for 7 full days.",
-    "You keep the ad budget at Rs 500 a day or more for those 7 days.",
+    "Your ads keep running for the full 7 days, at the budget we agree with you.",
     "You ask for the refund within 14 days of launch, with your Ads Manager screenshot.",
   ],
-  refund: "If fewer than 10 brands reach out, we refund everything you have paid us.",
+  refund: "If fewer than 10 brands reach out, you get every rupee you paid us back.",
 };
 
 /** What the creator gets for the month. The value stack on the page reads from here. */

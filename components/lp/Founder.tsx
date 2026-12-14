@@ -15,7 +15,7 @@ export function Founder() {
           <Kicker>Why I built this</Kicker>
           <blockquote className="mt-4 max-w-2xl font-serif text-[1.6rem] leading-snug text-navy sm:text-[2.1rem]">
             &ldquo;For 3 years I&apos;ve done digital marketing for brands. Every brand needs content, every day. But they can&apos;t find creators.{" "}
-            <em className="text-rose">Most don&apos;t even know you exist.</em>&rdquo;
+            <em className="text-rose">Most brands don&apos;t even know you exist.</em>&rdquo;
           </blockquote>
           <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted">
             So I built DirectCollabs: the same ads I run for brands, turned around, so brand owners see creators like you and reach out first.

@@ -12,7 +12,7 @@ export function Why() {
     <Block>
       <Kicker>Why this works</Kicker>
       <Title accent="Brands pitch you.">Stop pitching brands.</Title>
-      <Lead>We call it the Reverse Pitch. Instead of you chasing brands, brand owners come to you with what they need and their budget.</Lead>
+      <Lead>We call it the Reverse Pitch. You stop chasing brands. Brands come to you, with their budget.</Lead>
       <ol className="mt-10 grid gap-4 md:grid-cols-3">
         {POINTS.map((p, i) => (
           <li key={p.title} className="rounded-2xl border border-line bg-white p-6">

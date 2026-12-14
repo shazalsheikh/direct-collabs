@@ -15,8 +15,8 @@ export function CostMath() {
   const neededWord = words[needed] ?? String(needed);
 
   const steps = [
-    { big: rs(total), label: "Your whole month", note: "Our fee plus your ad budget" },
-    { big: `${neededWord} collabs`, label: "Pay it all back", note: `At ${rs(EXAMPLE_RATE)} each` },
+    { big: rs(SERVICE_PLANS.full.amount), label: "Your month with us", note: "Ad budget separate, paid to Meta" },
+    { big: `${neededWord} collabs`, label: "Pay it all back", note: `At ${rs(EXAMPLE_RATE)} each, ads included` },
     { big: "The rest", label: "Is all yours", note: "No agency cut, ever" },
   ];
 

@@ -16,7 +16,7 @@ export function Proof() {
       <Wrap>
         <Kicker>Proof</Kicker>
         <Title accent="Real brand requests.">This is what lands in your inbox.</Title>
-        <Lead>Brand owners filled in the form: what they sell and their budget. Contact details are blurred. We&apos;re new, so instead of big claims, we show you the real requests.</Lead>
+        <Lead>Real requests from brand owners: what they sell and their budget. Contact details are blurred.</Lead>
       </Wrap>
       <div className="marquee mt-10">
         <ul className="marquee-track flex w-max gap-4 pr-4 pl-4">

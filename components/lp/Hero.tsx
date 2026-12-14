@@ -1,5 +1,5 @@
 import type { HeroVariant } from "@/lib/heroes";
-import { btnGhost, btnPrimary, Check, Wrap } from "./ui";
+import { btnGhost, btnPrimary, Check, Shield, Wrap } from "./ui";
 import { RequestFeed } from "./RequestFeed";
 
 /**
@@ -33,8 +33,15 @@ export function Hero({ hero }: { hero: HeroVariant }) {
             </a>
           </div>
 
-          <ul className="mt-8 space-y-2.5 text-[15px] text-navy">
-            {["Brand owners contact you directly", "You keep 100% of every deal", "10 brand requests in 7 days, or your money back"].map((x) => (
+          <a href="#guarantee" className="mt-6 flex items-start gap-3 rounded-2xl border border-rose/25 bg-blush px-4 py-3.5 text-navy sm:max-w-xl">
+            <Shield className="mt-0.5 h-6 w-6 text-rose" />
+            <span className="text-[15px] leading-snug">
+              <span className="font-semibold">Money-back guarantee.</span> 10 brand requests in your first 7 days of ads, or every rupee back.
+            </span>
+          </a>
+
+          <ul className="mt-6 space-y-2.5 text-[15px] text-navy">
+            {["Brand owners contact you directly", "You keep 100% of every deal", "Pay in full, or in 3 installments"].map((x) => (
               <li key={x} className="flex items-center gap-2.5">
                 <Check className="h-5 w-5" />
                 {x}

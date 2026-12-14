@@ -35,7 +35,7 @@ export function StickyBar() {
     >
       <div className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-6">
         <p className="hidden flex-1 text-[15px] text-navy sm:block">
-          <span className="font-semibold">Let brands come to you.</span> <span className="text-muted">Rs 30,000 a month, or 3 × Rs 12,000.</span>
+          <span className="font-semibold">10 brand requests in 7 days,</span> <span className="text-muted">or every rupee back.</span>
         </p>
         <a
           href="#plans"
