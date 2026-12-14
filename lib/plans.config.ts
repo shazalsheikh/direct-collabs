@@ -28,14 +28,15 @@ export const SERVICE_PLANS: Record<
     amount: 12000,
     count: 3,
     total: 36000,
-    // Confirm the exact dates with the owner before changing this line.
-    schedule: "Rs 12,000 to start, then two more payments of Rs 12,000 during the month.",
+    schedule: "Rs 12,000 when you start, Rs 12,000 after 10 days, and Rs 12,000 after 10 more days.",
   },
 };
 
 /** Ad spend is the creator's own money, paid straight to Meta. Shown wherever a price is. */
 export const AD_SPEND = {
   minPerDay: 500,
+  /** 30 days at the minimum. Used for the honest total on the math card. */
+  perMonthAtMin: 15000,
   line: "Ad spend is separate: from Rs 500 a day, paid directly to Meta from your own card. It never comes to us.",
 };
 

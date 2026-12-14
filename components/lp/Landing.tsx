@@ -8,7 +8,9 @@ import { How } from "./How";
 import { Proof } from "./Proof";
 import { Included } from "./Included";
 import { Founder } from "./Founder";
+import { CostMath } from "./CostMath";
 import { Plans } from "./Plans";
+import { Timeline } from "./Timeline";
 import { Guarantee } from "./Guarantee";
 import { FAQ } from "./FAQ";
 import { Final } from "./Final";
@@ -17,7 +19,7 @@ import { WhatsAppFloat } from "./WhatsAppFloat";
 
 /**
  * The landing page: light, calm and trust-first, in the style of digitallawyer.pk and sajawal.school.
- * Belief ladder: promise → pain → why it works → how → proof → value → who → price → guarantee → questions → last call.
+ * Belief ladder: promise → pain → why it works → how → proof → value → who → the math → price → guarantee → what happens next → questions → last call.
  */
 export function Landing({ hero }: { hero: HeroVariant }) {
   return (
@@ -32,8 +34,10 @@ export function Landing({ hero }: { hero: HeroVariant }) {
         <Proof />
         <Included />
         <Founder />
+        <CostMath />
         <Plans />
         <Guarantee />
+        <Timeline />
         <FAQ />
         <Final />
       </main>

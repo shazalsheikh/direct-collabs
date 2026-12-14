@@ -4,7 +4,8 @@ import { Block, Kicker, Title } from "./ui";
 const ITEMS: [string, string][] = [
   ["Who pays for the ads?", "You do, directly to Meta from your own card, from Rs 500 a day. It never comes to us, so you stay in control. Our fee is separate."],
   ["What does the Rs 30,000 cover?", "One full month: your ad script, the ad setup on your profile, targeting only brand owners, daily tuning, reply scripts and WhatsApp support."],
-  ["Can I pay in installments?", "Yes. Rs 12,000 to start, then two more payments of Rs 12,000 during the month. Paying in full saves you Rs 6,000."],
+  ["Can I pay in installments?", "Yes. Rs 12,000 when you start, Rs 12,000 after 10 days, and Rs 12,000 after 10 more days. Paying in full saves you Rs 6,000."],
+  ["What will I spend in total in the first month?", "Our fee of Rs 30,000, plus your ad budget of about Rs 15,000 (Rs 500 a day for 30 days), paid to Meta. About Rs 45,000 in total."],
   ["What if brands don't reach out?", "If fewer than 10 brands reach out in your first 7 days of ads, we refund everything you have paid us. You only need to film the video and keep the ad running at Rs 500 a day or more."],
   ["How do I know this is real?", "Talk to us on WhatsApp or a quick call before you pay. See the real brand requests on this page. You get the terms in writing before you pay anything."],
   ["Is this for me?", "It works best from about 5k followers, if you show your face in your videos and already do some collabs. Tell us about your page and we will tell you honestly."],

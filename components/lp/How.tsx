@@ -22,7 +22,6 @@ export function How() {
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-[14px] text-muted">Meta needs about 3 to 7 days to warm up a new ad. Requests usually start after that.</p>
     </Block>
   );
 }
