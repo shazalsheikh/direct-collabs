@@ -4,7 +4,7 @@ import { Wrap } from "./ui";
 
 export function Footer() {
   return (
-    <footer className="bg-paper py-10 text-[14px] text-muted">
+    <footer className="bg-paper pt-10 pb-28 text-[14px] text-muted">
       <Wrap className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p>
           <span className="font-serif text-navy">DirectCollabs</span> · {SITE.legal.city}

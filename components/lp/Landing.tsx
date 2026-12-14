@@ -17,6 +17,7 @@ import { FAQ } from "./FAQ";
 import { Final } from "./Final";
 import { Footer } from "./Footer";
 import { WhatsAppFloat } from "./WhatsAppFloat";
+import { StickyBar } from "./StickyBar";
 
 /**
  * The landing page: light, calm and trust-first, in the style of digitallawyer.pk and sajawal.school.
@@ -44,6 +45,7 @@ export function Landing({ hero }: { hero: HeroVariant }) {
         <Final />
       </main>
       <Footer />
+      <StickyBar />
       <WhatsAppFloat />
     </div>
   );
