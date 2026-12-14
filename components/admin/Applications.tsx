@@ -116,6 +116,11 @@ function AppRow({ a }: { a: Application }) {
           <dd className="inline text-bone">{a.paid_status}</dd>
         </div>
       </dl>
+      {a.utm?.plan && (
+        <p className="mt-2 inline-flex rounded-md bg-lime/15 px-2 py-1 text-[12px] font-semibold text-lime">
+          Plan: {a.utm.plan === "full" ? "Pay in full (Rs 30,000)" : a.utm.plan === "installments" ? "3 installments (Rs 12,000 × 3)" : a.utm.plan}
+        </p>
+      )}
       {a.note && <p className="mt-2 rounded-xl bg-ink p-3 text-[13px] text-bone-2">{a.note}</p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

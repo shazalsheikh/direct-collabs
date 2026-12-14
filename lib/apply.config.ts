@@ -3,7 +3,7 @@
  * Edit labels here only. The API refuses any value that is not in these lists.
  */
 
-export const FOLLOWER_RANGES = ["Under 10k", "10k to 30k", "30k to 50k", "50k to 100k", "100k to 500k", "500k or more"] as const;
+export const FOLLOWER_RANGES = ["Under 5k", "5k to 10k", "10k to 30k", "30k to 100k", "100k or more"] as const;
 
 export const RATE_RANGES = ["I do not charge yet", "Under Rs 10,000", "Rs 10,000 to 25,000", "Rs 25,000 to 50,000", "Rs 50,000 or more"] as const;
 

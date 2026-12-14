@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-/** Mobile only. Appears once the hero has scrolled past, and hides while the application form is on screen. */
+/** Mobile only. Appears once the hero has scrolled past, and hides while the plans are on screen. */
 export function StickyCTA() {
   const [pastHero, setPastHero] = useState(false);
   const [atForm, setAtForm] = useState(false);
 
   useEffect(() => {
     const hero = document.getElementById("hero-end");
-    const form = document.getElementById("apply");
+    const form = document.getElementById("plans");
     const ios: IntersectionObserver[] = [];
     if (hero) {
       const io = new IntersectionObserver(([e]) => setPastHero(e.boundingClientRect.top < 0 && !e.isIntersecting), { threshold: 0 });
@@ -31,11 +31,11 @@ export function StickyCTA() {
       aria-hidden={!show}
     >
       <a
-        href="#apply"
+        href="#plans"
         tabIndex={show ? 0 : -1}
         className="flex min-h-14 items-center justify-center rounded-pill bg-lime text-base font-semibold text-ink shadow-[0_-10px_40px_rgba(0,0,0,0.6)]"
       >
-        Apply to work with us
+        See the plans
       </a>
     </div>
   );

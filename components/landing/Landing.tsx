@@ -2,21 +2,25 @@ import type { HeroVariant } from "@/lib/heroes";
 import { TrackOnMount } from "@/components/Tracking";
 import { Nav } from "./Nav";
 import { Hero } from "./Hero";
-import { Pain } from "./Pain";
-import { WhatWeDo } from "./WhatWeDo";
-import { Compare } from "./Compare";
+import { Problem } from "./Problem";
+import { BeliefShift } from "./BeliefShift";
+import { HowItWorks } from "./HowItWorks";
 import { Results } from "./Results";
-import { Fit } from "./Fit";
 import { About } from "./About";
+import { Compare } from "./Compare";
+import { Included } from "./Included";
+import { Plans } from "./Plans";
+import { Guarantee } from "./Guarantee";
+import { Fit } from "./Fit";
 import { FAQ } from "./FAQ";
-import { Program } from "./Program";
-import { Apply } from "./Apply";
+import { FinalCTA } from "./FinalCTA";
 import { Footer } from "./Footer";
 import { StickyCTA } from "./StickyCTA";
 
 /**
- * One job: get a creator to apply. The program is the second way in, shown above the form.
- * Order: promise, pain, what we do, why not an agency, proof, fit, who, questions, two ways in, form.
+ * One job: get a qualified creator to pick a plan and send her details.
+ * The order is a belief ladder: pain → the real problem → the mechanism → proof → who is behind it →
+ * why not an agency → what she gets → price → risk reversal → fit → objections → last call.
  */
 export function Landing({ hero }: { hero: HeroVariant }) {
   return (
@@ -25,15 +29,18 @@ export function Landing({ hero }: { hero: HeroVariant }) {
       <Nav />
       <main className="flex-1">
         <Hero hero={hero} />
-        <Pain />
-        <WhatWeDo />
+        <Problem />
+        <BeliefShift />
+        <HowItWorks />
         <Results />
-        <Compare />
-        <Fit />
         <About />
+        <Compare />
+        <Included />
+        <Plans />
+        <Guarantee />
+        <Fit />
         <FAQ />
-        <Program />
-        <Apply />
+        <FinalCTA />
       </main>
       <Footer />
       <StickyCTA />

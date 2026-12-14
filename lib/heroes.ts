@@ -17,7 +17,7 @@ export type HeroVariant = {
 
 const EYEBROW = "FOR PAKISTANI CONTENT CREATORS";
 const SUB =
-  "We help content creators get direct brand deals. Brand owners reach out to you with what they need and their budget. You pick who to work with. No agency, no cut.";
+  "We run Meta ads from your own Instagram, shown only to brand owners in your niche. They see your profile and ask you for collabs directly. No agency. No cut.";
 
 export const HEROES: Record<VariantId, HeroVariant> = {
   1: { id: 1, key: "pain", eyebrow: EYEBROW, h1: "Tired of DMing brands and getting left on seen?", sub: SUB },

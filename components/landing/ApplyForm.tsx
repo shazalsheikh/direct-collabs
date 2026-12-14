@@ -6,6 +6,7 @@ import { whatsappLink } from "@/lib/site.config";
 import { normalizePkPhone, cleanHandle } from "@/lib/format";
 import { readAttribution } from "@/lib/attribution";
 import { track } from "@/lib/track";
+import { SERVICE_PLANS, type PlanKey } from "@/lib/plans.config";
 
 const inputCls =
   "w-full min-h-12 rounded-xl border border-ink-4 bg-ink px-4 text-base text-bone placeholder:text-bone-3 focus:border-lime focus:outline-none";
@@ -14,7 +15,7 @@ const inputCls =
  * The application form. Posts to /api/apply, then shows a confirmation with a WhatsApp shortcut.
  * Validation here mirrors the server so errors show before the round trip; the server is the authority.
  */
-export function ApplyForm() {
+export function ApplyForm({ plan, compact = false }: { plan: PlanKey; compact?: boolean }) {
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -54,13 +55,12 @@ export function ApplyForm() {
       const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), whatsapp, instagram: cleanHandle(instagram), followers, rate, paid_status: paid, note: note.trim(), website, attribution: readAttribution() }),
+        body: JSON.stringify({ name: name.trim(), whatsapp, instagram: cleanHandle(instagram), followers, rate, paid_status: paid, note: note.trim(), plan, website, attribution: readAttribution() }),
       });
       const j = (await res.json().catch(() => ({}))) as { ok?: boolean; fields?: ApplyErrors };
       if (res.ok && j.ok) {
         track("Lead", { once: true });
         setDone(true);
-        document.getElementById("apply")?.scrollIntoView({ block: "start" });
         return;
       }
       if (j.fields) setErrors(j.fields);
@@ -73,14 +73,16 @@ export function ApplyForm() {
   }
 
   const handle = cleanHandle(instagram);
-  const wa = whatsappLink(`Hi, I just applied on DirectCollabs.${handle ? ` My Instagram is @${handle}.` : ""}`);
+  const wa = whatsappLink(`Hi, I just applied on DirectCollabs for the "${SERVICE_PLANS[plan].name}" plan.${handle ? ` My Instagram is @${handle}.` : ""}`);
 
   if (done) {
     return (
       <div className="rounded-card border-2 border-lime bg-ink-2 p-6 sm:p-8" role="status">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime">Application received</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime">Got it</p>
         <p className="display mt-3 text-3xl sm:text-4xl">Thank you{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}.</p>
-        <p className="mt-3 text-bone-2">We will look at your page and message you on WhatsApp, usually within a day or two.</p>
+        <p className="mt-3 text-bone-2">
+          We&apos;ll look at your page and message you on WhatsApp within 24 hours about the {SERVICE_PLANS[plan].name.toLowerCase()} plan.
+        </p>
         {wa && (
           <a href={wa} className="mt-6 flex min-h-14 w-full items-center justify-center rounded-pill bg-lime text-base font-semibold text-ink">
             Message us on WhatsApp now
@@ -91,7 +93,7 @@ export function ApplyForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-card border border-ink-4 bg-ink-2 p-5 sm:p-8">
+    <form onSubmit={submit} noValidate className={compact ? "" : "rounded-card border border-ink-4 bg-ink-2 p-5 sm:p-8"}>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="a-name" label="Your name" error={errors.name}>
           <input id="a-name-input" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
@@ -108,9 +110,11 @@ export function ApplyForm() {
       <Pills id="a-paid_status" label="Do brands pay you for collabs today?" options={PAID_STATUS} value={paid} onChange={setPaid} error={errors.paid_status} />
       <Pills id="a-rate" label="What do you charge a brand for one reel?" options={RATE_RANGES} value={rate} onChange={setRate} error={errors.rate} />
 
-      <Field id="a-note" label="Anything we should know? (optional)" className="mt-6">
-        <textarea className={`${inputCls} min-h-24 py-3`} value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))} rows={3} />
-      </Field>
+      {!compact && (
+        <Field id="a-note" label="Anything we should know? (optional)" className="mt-6">
+          <textarea className={`${inputCls} min-h-24 py-3`} value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))} rows={3} />
+        </Field>
+      )}
 
       {/* Honeypot. Hidden from people and screen readers; bots tend to fill every input. */}
       <div className="hidden" aria-hidden="true">
@@ -132,7 +136,7 @@ export function ApplyForm() {
       )}
 
       <button type="submit" disabled={busy} className="mt-6 flex min-h-14 w-full items-center justify-center rounded-pill bg-lime text-base font-semibold text-ink disabled:opacity-60">
-        {busy ? "Sending…" : "Send my application"}
+        {busy ? "Sending…" : "Send, and get a WhatsApp reply within 24 hours"}
       </button>
       <p className="mt-3 text-center text-[13px] text-bone-3">No payment here. We only use your details to contact you about this.</p>
     </form>

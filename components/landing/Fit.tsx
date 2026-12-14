@@ -1,26 +1,26 @@
 import { Section, Eyebrow } from "@/components/ui";
 
-/** Sets expectations before the form, since no price is shown on the page. */
+/** Who this is for. Saying no to the wrong creators makes the right ones trust us more. */
 const YES = [
-  "You post content consistently",
-  "You want paid brand deals, not free products",
-  "You are ready to treat your page like a business and invest in it",
-  "You can reply to brand owners quickly",
+  "You have about 5k followers or more",
+  "You show your face in your videos",
+  "You already do some collabs and want paid ones",
+  "You can reply to brands quickly on WhatsApp",
 ];
 const NO = [
-  "You have just started and do not post regularly yet",
-  "You want guaranteed income without doing the work",
-  "You would rather hand everything to an agency and let them keep a cut",
+  "Faceless or voiceover-only pages",
+  "You want income guaranteed without doing any work",
+  "You are not ready to invest in your page yet",
 ];
 
 export function Fit() {
   return (
-    <Section wide>
+    <Section tone="ink-2" wide>
       <Eyebrow>Is this for you?</Eyebrow>
-      <h2 className="display mt-3 text-4xl sm:text-5xl">We do not take everyone.</h2>
-      <p className="mt-3 max-w-2xl text-bone-2">We review every application, because this only works when the creator is serious.</p>
+      <h2 className="display mt-3 text-4xl sm:text-5xl">This isn&apos;t for everyone.</h2>
+      <p className="mt-3 max-w-2xl text-bone-2">We look at every page before we start, because this only works for creators who are serious.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-card border-2 border-lime bg-ink-2 p-6">
+        <div className="rounded-card border-2 border-lime bg-ink p-6">
           <p className="display text-2xl">A good fit</p>
           <ul className="mt-4 space-y-2.5 text-[15px]">
             {YES.map((x) => (
@@ -31,7 +31,7 @@ export function Fit() {
             ))}
           </ul>
         </div>
-        <div className="rounded-card border border-ink-4 bg-ink-2 p-6">
+        <div className="rounded-card border border-ink-4 bg-ink p-6">
           <p className="display text-2xl text-bone-2">Not a fit</p>
           <ul className="mt-4 space-y-2.5 text-[15px] text-bone-2">
             {NO.map((x) => (

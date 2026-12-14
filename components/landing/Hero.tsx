@@ -12,25 +12,27 @@ export function Hero({ hero }: { hero: HeroVariant }) {
             <Headline hero={hero} />
 
             <div className="mt-8 flex flex-col gap-2 sm:max-w-sm">
-              <LinkButton href="#apply" className="w-full">
-                Apply to work with us
+              <LinkButton href="#plans" className="w-full">
+                See the plans
               </LinkButton>
-              <p className="text-center text-sm text-bone-3">Takes one minute. We reply on WhatsApp.</p>
+              <a href="#how" className="text-center text-sm text-bone-3 underline-offset-4 hover:text-bone hover:underline">
+                Or see how it works first
+              </a>
             </div>
 
             {/* Trust strip */}
             <ul className="mt-7 grid grid-cols-1 gap-2 text-[13px] text-bone-2 sm:grid-cols-3 sm:gap-4">
               <li className="flex items-start gap-2">
                 <Dot />
-                Brand owners reach out to you directly
+                Brand owners contact you directly
               </li>
               <li className="flex items-start gap-2">
                 <Dot />
-                Your rate, your payment, no cut
+                You keep 100% of every deal
               </li>
               <li className="flex items-start gap-2">
                 <Dot />
-                By application only
+                10 requests in 7 days, or your money back
               </li>
             </ul>
             <HonestLine className="mt-4 max-w-md" />

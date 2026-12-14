@@ -3,6 +3,7 @@ import { saveApplication } from "@/lib/applications";
 import { DbUnavailable } from "@/lib/orders";
 import { FOLLOWER_RANGES, RATE_RANGES, PAID_STATUS, NOTE_MAX, type ApplyErrors } from "@/lib/apply.config";
 import { normalizePkPhone, cleanHandle } from "@/lib/format";
+import { PLAN_KEYS } from "@/lib/plans.config";
 
 const oneOf = (list: readonly string[], v: unknown): v is string => typeof v === "string" && list.includes(v);
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -39,6 +40,8 @@ export async function POST(req: Request) {
   const utmRaw = (attr.utm ?? {}) as Record<string, unknown>;
   const utm: Record<string, string> = {};
   for (const [k, v] of Object.entries(utmRaw).slice(0, 10)) if (typeof v === "string") utm[k.slice(0, 40)] = v.slice(0, 200);
+  // The plan picked on the landing page. Kept with the attribution data, so no database change is needed.
+  if (oneOf(PLAN_KEYS, b.plan)) utm.plan = b.plan;
   const short = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 500) : null);
 
   try {
