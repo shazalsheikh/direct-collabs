@@ -2,6 +2,7 @@ import type { HeroVariant } from "@/lib/heroes";
 import { TrackOnMount } from "@/components/Tracking";
 import { Nav } from "./Nav";
 import { Hero } from "./Hero";
+import { Creators } from "./Creators";
 import { Pain } from "./Pain";
 import { Why } from "./Why";
 import { How } from "./How";
@@ -28,6 +29,7 @@ export function Landing({ hero }: { hero: HeroVariant }) {
       <Nav />
       <main className="flex-1">
         <Hero hero={hero} />
+        <Creators />
         <Pain />
         <Why />
         <How />
