@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Landing } from "@/components/landing/Landing";
+import { Landing } from "@/components/lp/Landing";
 import { HEROES, DEFAULT_HERO } from "@/lib/heroes";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };

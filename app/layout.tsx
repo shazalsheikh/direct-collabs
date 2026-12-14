@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Lora } from "next/font/google";
 import { Suspense } from "react";
 import { SITE } from "@/lib/site.config";
 import { Tracking } from "@/components/Tracking";
@@ -10,6 +10,15 @@ const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin"],
   weight: ["800"],
+  display: "swap",
+});
+
+// Landing page headlines: Lora 500, with italic for the one accent phrase.
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin"],
+  weight: ["500"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -48,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${inter.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${inter.variable} ${lora.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-ink text-bone">
         {children}

@@ -16,8 +16,17 @@
   --color-lime: #c8ff2e;
   --color-coral: #ff4d3d;
 
+  /* Landing page (light, calm, trust-first). Used only under .lp */
+  --color-paper: #faf7f0;
+  --color-sand: #f2ede2;
+  --color-line: #e4ddce;
+  --color-navy: #15181e;
+  --color-muted: #5a6070;
+  --color-olive: #4e6e00;
+
   --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, serif;
 
   --radius-card: 1.25rem;
   --radius-pill: 999px;
@@ -135,4 +144,10 @@ p {
 }
 .marquee:hover .marquee-track {
   animation-play-state: paused;
+}
+
+/* The landing page is light. Match the page edges and form controls to it. */
+html:has(.lp) {
+  background: var(--color-paper);
+  color-scheme: light;
 }

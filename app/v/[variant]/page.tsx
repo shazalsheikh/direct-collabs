@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Landing } from "@/components/landing/Landing";
+import { Landing } from "@/components/lp/Landing";
 import { HEROES, type VariantId } from "@/lib/heroes";
 
 // Variant pages exist only to be rewrite targets. Keep them out of search; canonical is "/".

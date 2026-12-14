@@ -12,6 +12,8 @@ export type HeroVariant = {
   key: "pain" | "method" | "proof" | "need" | "followers" | "agency" | "looking";
   eyebrow: string;
   h1: string;
+  /** The phrase inside h1 shown in italic accent colour. Must appear in h1 exactly. */
+  accent?: string;
   sub: string;
 };
 
@@ -20,14 +22,14 @@ const SUB =
   "We run Meta ads from your own Instagram, shown only to brand owners in your niche. They see your profile and ask you for collabs directly. No agency. No cut.";
 
 export const HEROES: Record<VariantId, HeroVariant> = {
-  1: { id: 1, key: "pain", eyebrow: EYEBROW, h1: "Tired of DMing brands and getting left on seen?", sub: SUB },
-  2: { id: 2, key: "method", eyebrow: EYEBROW, h1: "Brands only give collabs to creators who come in front of them.", sub: SUB },
-  3: { id: 3, key: "proof", eyebrow: EYEBROW, h1: "Brand owners reach out to you directly. You close the deal.", sub: SUB },
+  1: { id: 1, key: "pain", eyebrow: EYEBROW, h1: "Tired of DMing brands and getting left on seen?", accent: "left on seen?", sub: SUB },
+  2: { id: 2, key: "method", eyebrow: EYEBROW, h1: "Brands only give collabs to creators who come in front of them.", accent: "come in front of them.", sub: SUB },
+  3: { id: 3, key: "proof", eyebrow: EYEBROW, h1: "Brand owners reach out to you directly. You close the deal.", accent: "You close the deal.", sub: SUB },
   // Visibility hooks, for testing against each other and against 1 to 3.
-  4: { id: 4, key: "need", eyebrow: EYEBROW, h1: "Brands need content every day. They just don't know you exist.", sub: SUB },
-  5: { id: 5, key: "followers", eyebrow: EYEBROW, h1: "Most creators don't have a follower problem. Brands have never seen their profile.", sub: SUB },
-  6: { id: 6, key: "agency", eyebrow: EYEBROW, h1: "Brands see the agencies. They never see you. Fix that.", sub: SUB },
-  7: { id: 7, key: "looking", eyebrow: EYEBROW, h1: "Brands are looking for creators like you right now. They can't find you.", sub: SUB },
+  4: { id: 4, key: "need", eyebrow: EYEBROW, h1: "Brands need content every day. They just don't know you exist.", accent: "They just don't know you exist.", sub: SUB },
+  5: { id: 5, key: "followers", eyebrow: EYEBROW, h1: "Most creators don't have a follower problem. Brands have never seen their profile.", accent: "Brands have never seen their profile.", sub: SUB },
+  6: { id: 6, key: "agency", eyebrow: EYEBROW, h1: "Brands see the agencies. They never see you. Fix that.", accent: "They never see you.", sub: SUB },
+  7: { id: 7, key: "looking", eyebrow: EYEBROW, h1: "Brands are looking for creators like you right now. They can't find you.", accent: "They can't find you.", sub: SUB },
 };
 
 export const DEFAULT_HERO: VariantId = 2;
