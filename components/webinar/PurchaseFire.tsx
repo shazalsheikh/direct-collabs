@@ -16,12 +16,12 @@ function useRef_() {
 
 /**
  * Browser half of Purchase, once per registration (the API already sent the server half with the
- * same event_id, so Meta counts it once), and the reference line under the headline.
+ * same event_id, so Meta counts it once). Renders nothing.
  */
 export function PurchaseFire() {
   const { ref, eventId } = useRef_();
   useEffect(() => {
     if (ref) trackPurchaseClient({ ref: `webinar-${ref}`, value: WEBINAR.price, eventId });
   }, [ref, eventId]);
-  return ref ? <p className="mt-3 text-[14px] text-muted">Your reference: {ref}</p> : null;
+  return null; // tracking only; the reference number is no longer shown
 }
