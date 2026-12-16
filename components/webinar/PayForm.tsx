@@ -75,7 +75,7 @@ export function PayForm() {
     const fd = new FormData(e.currentTarget);
     const errs: Errors = {};
     if (String(fd.get("name") ?? "").trim().length < 2) errs.name = "Your name, please.";
-    if (!/^(\+?92|0)?3\d{9}$/.test(String(fd.get("whatsapp") ?? "").replace(/[\s-]/g, ""))) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
+    if (!/^(\+?92|0)?3\d{9}$/.test(String(fd.get("whatsapp") ?? "").replace(/[\s-]/g, ""))) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The class link comes here.";
     if (String(fd.get("instagram") ?? "").replace("@", "").trim().length < 2) errs.instagram = "Your Instagram handle.";
     if (!file) errs.receipt = "Upload your payment screenshot.";
     setErrors(errs);
@@ -125,6 +125,24 @@ export function PayForm() {
             <CopyRow key={a.number} label={a.method} title={a.title} value={a.number} display={a.display} />
           ))}
         </div>
+        {/* For first-time senders: the exact taps, in the apps they already have */}
+        <details className="group mt-3 rounded-2xl bg-blush/40 px-4 py-3">
+          <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between text-[15px] font-semibold">
+            Never sent money like this? Tap here
+            <span className="text-rose transition-transform group-open:rotate-45" aria-hidden="true">
+              +
+            </span>
+          </summary>
+          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[14px] leading-[21px] text-navy/80">
+            <li>Tap <strong>Copy</strong> next to the number above.</li>
+            <li>
+              Open <strong>JazzCash</strong> or <strong>Easypaisa</strong>. Tap <strong>Send Money</strong>, then <strong>Mobile Account</strong>.
+            </li>
+            <li>Paste the number. Type <strong>{WEBINAR.price}</strong>. Send.</li>
+            <li>Take a <strong>screenshot</strong> of the &ldquo;successful&rdquo; screen.</li>
+          </ol>
+          <p className="mt-2 text-[13px] text-muted">Using a bank app? Send to the Allied Bank account above instead.</p>
+        </details>
         <p className="mt-3 text-[14px] text-muted">Take a screenshot of the payment. You&apos;ll upload it below.</p>
       </section>
 
@@ -168,7 +186,7 @@ export function PayForm() {
           <label className="block">
             <span className="text-[15px] font-semibold">WhatsApp number</span>
             <input name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="03XX XXXXXXX" className={field} />
-            <span className="mt-1 block text-[13px] text-muted">The Zoom link and reminders come here.</span>
+            <span className="mt-1 block text-[13px] text-muted">The class link and reminders come here.</span>
             {err("whatsapp")}
           </label>
           <label className="block">

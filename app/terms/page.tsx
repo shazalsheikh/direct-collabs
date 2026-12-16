@@ -12,23 +12,23 @@ export default function Terms() {
     <LegalPage title="Terms" intro={`By buying a webinar ticket from ${SITE.name} or working with us, you agree to these terms. They are short on purpose.`}>
       <H>What we do</H>
       <p>
-        {SITE.name} helps content creators get found by brand owners, so brands reach out to them directly. We run a paid live webinar on {WEBINAR.platform} that
+        {SITE.name} helps content creators get found by brand owners, so brands reach out to them directly. We run a paid live online webinar that
         explains how it works, and a done-for-you service for creators who want us to set it up. We do not sell brand deals, and we are not a talent agency.
       </p>
 
       <H>Webinar tickets</H>
       <UL>
         <li>
-          The live webinar is on {WEBINAR.dateLabel} at {WEBINAR.timeLabel}, for about {WEBINAR.minutes} minutes, on {WEBINAR.platform}.
+          The live webinar is on {WEBINAR.dateLabel} at {WEBINAR.timeLabel}, for about {WEBINAR.minutes} minutes, live online.
         </li>
         <li>
           The ticket costs {rs(WEBINAR.price)} for the first {WEBINAR.earlyBirdSeats} seats (early-bird). After that it costs {rs(WEBINAR.regularPrice)}.
         </li>
         <li>You pay by JazzCash, Easypaisa or bank transfer and upload the payment screenshot on this website.</li>
-        <li>Your seat is confirmed after we match your screenshot with the payment. Then we add you to the WhatsApp group, where we share the Zoom link.</li>
+        <li>Your seat is confirmed after we match your screenshot with the payment. Then we add you to the WhatsApp group, where we share the class link.</li>
         <li>If a screenshot doesn&apos;t match a real payment, no seat is given.</li>
         <li>The session is live. There is no recording.</li>
-        <li>Please don&apos;t share the Zoom link or the WhatsApp group link. They are for paid attendees only.</li>
+        <li>Please don&apos;t share the class link or the WhatsApp group link. They are for paid attendees only.</li>
         {WEBINAR.creditTowardService && (
           <li>If you join our done-for-you service after the webinar, the {rs(WEBINAR.price)} you paid comes off the service price.</li>
         )}
@@ -65,7 +65,7 @@ export default function Terms() {
       <H>Your account</H>
       <p>
         You stay the owner of your Instagram account and are responsible for following Instagram&apos;s rules. Instagram can limit or restrict accounts. We are not
-        affiliated with Instagram, Meta or Zoom and are not responsible for their decisions.
+        affiliated with Instagram, Meta or the video platform we use, and are not responsible for their decisions.
       </p>
 
       <H>Liability</H>

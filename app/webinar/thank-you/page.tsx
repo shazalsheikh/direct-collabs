@@ -12,9 +12,13 @@ export const metadata: Metadata = { title: "You're in", robots: { index: false, 
  * PurchaseFire sends the browser Purchase (same event_id as the server one).
  */
 export default function WebinarThankYou() {
-  const wa = whatsappLink(`Hi! I just paid for the ${WEBINAR.dateShort} live Zoom and uploaded my screenshot.`);
+  const wa = whatsappLink(`Hi! I just paid for the ${WEBINAR.dateShort} live class and uploaded my screenshot.`);
   const join = WEBINAR.groupLink || wa;
   const day = WEBINAR.dateLabel.replace("Sunday, ", "");
+  // Opens WhatsApp with the link ready to forward. Early-bird seats are real, so the message says so.
+  const share = `https://wa.me/?text=${encodeURIComponent(
+    `I just booked this live class for creators: how to get brands to DM you for paid collabs. ${WEBINAR.dateShort}, ${WEBINAR.timeLabel}. Only ${WEBINAR.earlyBirdSeats} early-bird seats. directcollabs.online`,
+  )}`;
 
   return (
     <div
@@ -45,7 +49,7 @@ export default function WebinarThankYou() {
         <h2 className="mt-6 font-asap text-[20px] font-bold tracking-[1.5px] uppercase">
           Join the <span className="text-[#1faa53]">WhatsApp</span> group
         </h2>
-        <p className="mt-1 text-[14px] leading-[21px] text-navy/70">The Zoom link and reminders go out here first.</p>
+        <p className="mt-1 text-[14px] leading-[21px] text-navy/70">The class link and reminders go out here first.</p>
         {join && (
           <a
             href={join}
@@ -62,6 +66,9 @@ export default function WebinarThankYou() {
         </p>
         <p className="mt-1 font-asap text-[24px] font-extrabold text-rose uppercase">You did.</p>
         <p className="mt-3 text-[14px] font-semibold">✨ See you {WEBINAR.dateShort}, {WEBINAR.timeLabel.replace(" (PKT)", "")} ✨</p>
+        <a href={share} target="_blank" rel="noopener" className="mt-3 inline-flex min-h-10 items-center text-[13px] font-semibold text-rose underline underline-offset-4">
+          Know a creator who needs this? Send it to her →
+        </a>
       </main>
     </div>
   );

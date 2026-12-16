@@ -7,10 +7,10 @@ import { WEBINAR } from "@/lib/webinar.config";
  * git tag `service-page-v1` (components/lp/ still holds it; components/lp/Landing.tsx renders it).
  */
 export const metadata: Metadata = {
-  title: `Live Zoom: ${WEBINAR.title}`,
-  description: `A 60-minute live Zoom for Pakistani creators, ${WEBINAR.dateLabel} at ${WEBINAR.timeLabel}. How brand owners end up in your DMs with paid collabs. Rs ${WEBINAR.price}.`,
+  title: `Live class: ${WEBINAR.title}`,
+  description: `A 60-minute live class for Pakistani creators, ${WEBINAR.dateLabel} at ${WEBINAR.timeLabel}. How brand owners end up in your DMs with paid collabs. Rs ${WEBINAR.price}.`,
   alternates: { canonical: "/" },
-  openGraph: { title: `Live Zoom: ${WEBINAR.title}`, description: `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. For Pakistani creators. Rs ${WEBINAR.price}.` },
+  openGraph: { title: `Live class: ${WEBINAR.title}`, description: `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. For Pakistani creators. Rs ${WEBINAR.price}.` },
 };
 
 export default function Home() {

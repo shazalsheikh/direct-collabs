@@ -1,5 +1,5 @@
 /**
- * The live Zoom webinar. Every date, price and payment detail on /, /webinar/pay and
+ * The live webinar (class). Every date, price and payment detail on /, /webinar/pay and
  * /webinar/thank-you reads from here. Edit this file only.
  */
 
@@ -13,7 +13,8 @@ export const WEBINAR = {
   dateLabel: "Sunday, 27 December",
   dateShort: "Sun 27 Dec",
   timeLabel: "8:30 PM (PKT)",
-  platform: "Zoom",
+  /** Zoom vs YouTube is still open, so every page says "Live online". Change here once decided. */
+  platform: "Live online",
 
   price: 499,
   /** Shown struck through. The real price once the early-bird seats are gone: raise `price` to this by hand. */
@@ -48,10 +49,10 @@ export function calendarLink() {
   const f = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const q = new URLSearchParams({
     action: "TEMPLATE",
-    text: `Live Zoom: ${WEBINAR.title}`,
+    text: `Live class: ${WEBINAR.title}`,
     dates: `${f(WEBINAR.startsAt)}/${f(WEBINAR_END)}`,
-    details: "DirectCollabs live webinar. The Zoom link comes to your WhatsApp on the day.",
-    location: "Zoom (link on WhatsApp)",
+    details: "DirectCollabs live class. The link comes to your WhatsApp on the day.",
+    location: "Online (link on WhatsApp)",
   });
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }

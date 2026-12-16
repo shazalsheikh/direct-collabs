@@ -58,7 +58,7 @@ export default function OpengraphImage() {
           <div style={{ display: "flex", gap: 14 }}>
             <div style={chip}>{WEBINAR.dateShort.toUpperCase()}</div>
             <div style={chip}>{WEBINAR.timeLabel.toUpperCase()}</div>
-            <div style={chip}>ON {WEBINAR.platform.toUpperCase()}</div>
+            <div style={chip}>{WEBINAR.platform.toUpperCase()}</div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 30px", borderRadius: 50, background: ROSE, color: "#fff", fontSize: 34, fontWeight: 800 }}>
             Rs {WEBINAR.price}
