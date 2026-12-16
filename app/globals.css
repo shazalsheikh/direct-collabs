@@ -154,3 +154,10 @@ html:has(.lp) {
   background: var(--color-paper);
   color-scheme: light;
 }
+
+/* Netlify injects a "Powered by Netlify" badge for visitors. Paid plans may hide it
+   (their own script allows "Hide this badge" off the free tier), so hide it for everyone.
+   The owner toolbar (#nl-hud-frame) only shows to logged-in team members and is left alone. */
+#nl-badge-frame {
+  display: none !important;
+}

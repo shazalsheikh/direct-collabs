@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { SITE } from "@/lib/site.config";
-import { WhatsAppFloat } from "@/components/lp/WhatsAppFloat";
 import { ViewTracker } from "./ViewTracker";
 import { asap, poppins } from "./fonts";
 
@@ -348,7 +347,6 @@ export function WebinarLanding() {
           © 2026 {SITE.name}, {SITE.legal.city}
         </p>
       </footer>
-      <WhatsAppFloat />
     </div>
   );
 }
