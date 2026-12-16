@@ -172,7 +172,7 @@ export function WebinarLanding() {
       <Section>
         <H2 pink="requires">What this actually</H2>
         <ul className="mx-auto mt-8 max-w-sm space-y-3 text-left text-[17px] font-medium sm:text-[18px]">
-          {["Your phone", "Your Instagram account", "60 minutes on a Sunday night", rs(WEBINAR.price)].map((x) => (
+          {["Your phone", "Your Instagram account"].map((x) => (
             <li key={x} className={`flex items-center gap-3 px-4 py-3 ${card}`}>
               <span className="grid h-6 w-6 place-items-center rounded-full bg-rose text-[13px] text-white" aria-hidden="true">
                 ✓
