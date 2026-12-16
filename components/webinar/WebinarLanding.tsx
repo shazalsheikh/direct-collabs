@@ -7,6 +7,7 @@ import { SITE } from "@/lib/site.config";
 import { ViewTracker } from "./ViewTracker";
 import { SeatsLeft } from "./SeatsLeft";
 import { StickyCta } from "./StickyCta";
+import { Inbox } from "./Inbox";
 import { asap, poppins } from "./fonts";
 import { BONUS, COVER, REQUESTS } from "./content";
 
@@ -81,42 +82,6 @@ function Tick({ no = false }: { no?: boolean }) {
     >
       {no ? "✕" : "✓"}
     </span>
-  );
-}
-
-/* ---------- hero: the inbox she wants ---------- */
-
-function Inbox() {
-  const avatar = ["from-[#f7b267] to-[#e0607e]", "from-[#7f7fd5] to-[#86a8e7]", "from-[#e0607e] to-[#b8325f]"];
-  return (
-    <div className="mx-auto mt-10 max-w-[360px] text-left">
-      <div className="rounded-[28px] border border-rose/15 bg-white p-4 shadow-[0_30px_60px_-30px_rgba(184,50,95,0.55)]">
-        <div className="flex items-center justify-between px-1 pb-3">
-          <p className="text-[15px] font-bold">Message requests</p>
-          <span className="rounded-full bg-rose px-2.5 py-0.5 text-[12px] font-bold text-white">{REQUESTS.length} new</span>
-        </div>
-        <ul className="space-y-2">
-          {REQUESTS.map((r, i) => (
-            <li
-              key={r.brand}
-              className="flex animate-dm-in items-center gap-3 rounded-2xl bg-[#fff6f8] p-3"
-              style={{ animationDelay: `${400 + i * 700}ms` }}
-            >
-              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br text-[17px] font-bold text-white ${avatar[i]}`}>
-                {r.brand[0]}
-              </span>
-              <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate text-[15px] font-bold">{r.brand}</span>
-                <span className="block text-[13px] text-navy/70">Wants a paid collab</span>
-                <span className="block text-[13px] font-bold text-rose">Budget {r.budget}</span>
-              </span>
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose" aria-label="unread" />
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="mt-3 text-center text-[12px] text-muted">Real brand requests from November. Contact details hidden.</p>
-    </div>
   );
 }
 
