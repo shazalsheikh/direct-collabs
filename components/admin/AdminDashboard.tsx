@@ -10,6 +10,8 @@ import { SITE } from "@/lib/site.config";
 import { rs, num } from "@/lib/format";
 import { Chart } from "./Chart";
 import { Applications } from "./Applications";
+import { WebinarRegs } from "./WebinarRegs";
+import type { WebinarReg } from "@/lib/webinar";
 import type { Application } from "@/lib/applications";
 
 type Bucket = "leads" | "review" | "sales";
@@ -27,7 +29,7 @@ function ago(iso: string) {
 const fmtRs = (n: number) => rs(n);
 const fmtN = (n: number) => num(n);
 
-export function AdminDashboard({ snap, foundingHit = false, apps = null }: { snap: AdminSnapshot; foundingHit?: boolean; apps?: Application[] | null }) {
+export function AdminDashboard({ snap, foundingHit = false, apps = null, regs = null }: { snap: AdminSnapshot; foundingHit?: boolean; apps?: Application[] | null; regs?: WebinarReg[] | null }) {
   const [bucket, setBucket] = useState<Bucket>("review");
   const leads = snap.orders.filter((o) => o.status === "Lead");
   const review = snap.orders.filter((o) => o.status === "Needs review" || o.status === "Submitted" || o.status === "Rejected");
@@ -73,7 +75,8 @@ export function AdminDashboard({ snap, foundingHit = false, apps = null }: { sna
       )}
 
       {/* Creator applications: the main thing now that the site takes applications, not payments. */}
-      {snap.configured && <Applications apps={apps} />}
+      {snap.configured && <WebinarRegs regs={regs} />}
+      {snap.configured && <Applications apps={apps ? apps.filter((a) => a.utm?.kind !== "webinar") : apps} />}
 
       {/* Old checkout orders. Kept so past payments stay visible. */}
       <h2 className="display mt-12 text-2xl text-bone-2">Past checkout orders</h2>

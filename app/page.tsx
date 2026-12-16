@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { Landing } from "@/components/lp/Landing";
-import { HEROES, DEFAULT_HERO } from "@/lib/heroes";
+import { WebinarLanding } from "@/components/webinar/WebinarLanding";
+import { WEBINAR } from "@/lib/webinar.config";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+/*
+ * The homepage is the live webinar. The DirectCollabs service page that was here is saved as the
+ * git tag `service-page-v1` (components/lp/ still holds it; components/lp/Landing.tsx renders it).
+ */
+export const metadata: Metadata = {
+  title: `Live Zoom: ${WEBINAR.title}`,
+  description: `A 60-minute live Zoom for Pakistani creators, ${WEBINAR.dateLabel} at ${WEBINAR.timeLabel}. How brand owners end up in your DMs with paid collabs. Rs ${WEBINAR.price}.`,
+  alternates: { canonical: "/" },
+  openGraph: { title: `Live Zoom: ${WEBINAR.title}`, description: `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. For Pakistani creators. Rs ${WEBINAR.price}.` },
+};
 
-// Default headline set (lib/heroes.ts DEFAULT_HERO). ?a= / utm_content variants are
-// rewritten by proxy.ts to the prerendered /v/N pages, so every variant is static.
 export default function Home() {
-  return <Landing hero={HEROES[DEFAULT_HERO]} />;
+  return <WebinarLanding />;
 }

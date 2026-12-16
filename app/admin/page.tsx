@@ -9,6 +9,7 @@ import { demoSnapshot } from "@/lib/admin-demo";
 import { countVerifiedSales } from "@/lib/db";
 import { FOUNDING } from "@/lib/offer.config";
 import { listApplications } from "@/lib/applications";
+import { listWebinarRegistrations } from "@/lib/webinar";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -32,6 +33,6 @@ async function AdminData({ searchParams }: { searchParams: PageProps<"/admin">["
   if (!snap.configured && process.env.NODE_ENV !== "production" && sp.demo === "1") snap = demoSnapshot(range);
   const proSold = FOUNDING.enabled ? await countVerifiedSales("pro") : null;
   const foundingHit = proSold !== null && proSold >= FOUNDING.limit;
-  const apps = await listApplications();
-  return <AdminDashboard snap={snap} foundingHit={foundingHit} apps={apps} />;
+  const [apps, regs] = await Promise.all([listApplications(), listWebinarRegistrations()]);
+  return <AdminDashboard snap={snap} foundingHit={foundingHit} apps={apps} regs={regs} />;
 }

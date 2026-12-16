@@ -22,7 +22,8 @@ function subscribeRM(cb: () => void) {
   return () => mq.removeEventListener("change", cb);
 }
 
-export function RequestFeed() {
+/** `onDark`: solid card, no light glow and a light caption, for use on the navy webinar hero. */
+export function RequestFeed({ onDark = false }: { onDark?: boolean } = {}) {
   const [count, setCount] = useState(VISIBLE);
   const reduced = useSyncExternalStore(subscribeRM, () => window.matchMedia(RM).matches, () => true);
 
@@ -39,8 +40,8 @@ export function RequestFeed() {
 
   return (
     <div className="relative mx-auto w-full max-w-[380px]" aria-hidden="true">
-      <div className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-blush via-paper to-sand blur-2xl" />
-      <div className="rounded-[2rem] border border-line bg-white/80 p-4 shadow-[0_30px_70px_-35px_rgba(23,21,28,0.45)] backdrop-blur">
+      {!onDark && <div className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-blush via-paper to-sand blur-2xl" />}
+      <div className={`rounded-[2rem] border p-4 shadow-[0_30px_70px_-35px_rgba(23,21,28,0.45)] ${onDark ? "border-white/10 bg-paper" : "border-line bg-white/80 backdrop-blur"}`}>
         {/* Toast */}
         <div key={`toast-${count}`} className={`flex items-center gap-3 rounded-2xl bg-navy px-4 py-3 text-white ${reduced ? "" : "animate-toast-in"}`}>
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-[11px] font-bold">IG</span>
@@ -80,7 +81,7 @@ export function RequestFeed() {
           ))}
         </ul>
       </div>
-      <p className="mt-3 text-center text-[12px] text-muted">Sample requests, to show how they look.</p>
+      <p className={`mt-3 text-center text-[12px] ${onDark ? "text-white/45" : "text-muted"}`}>Sample requests, to show how they look.</p>
     </div>
   );
 }

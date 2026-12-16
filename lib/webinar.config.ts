@@ -1,0 +1,57 @@
+/**
+ * The live Zoom webinar. Every date, price and payment detail on /, /webinar/pay and
+ * /webinar/thank-you reads from here. Edit this file only.
+ */
+
+export const WEBINAR = {
+  /** Stored on every registration, so the next webinar's sign-ups stay separate in /admin. */
+  id: "2026-12-27",
+  title: "Stop DMing brands. Make them DM you.",
+  /** Start time with the Pakistan offset, so the countdown is right on every phone. */
+  startsAt: "2026-12-27T20:30:00+05:00",
+  minutes: 60,
+  dateLabel: "Sunday, 27 December",
+  dateShort: "Sun 27 Dec",
+  timeLabel: "8:30 PM (PKT)",
+  platform: "Zoom",
+
+  price: 499,
+  /** Shown struck through. The real price once the early-bird seats are gone: raise `price` to this by hand. */
+  regularPrice: 999,
+  earlyBirdSeats: 50,
+
+  /** Your Rs 499 is taken off the DirectCollabs service fee if you join after the webinar. */
+  creditTowardService: true,
+  /** "Show up. If it wasn't worth Rs 499, WhatsApp me and get it back." Set false to hide the line everywhere. */
+  ticketRefund: true,
+
+  /**
+   * Where confirmed attendees go. Paste the WhatsApp group invite link here (https://chat.whatsapp.com/...).
+   * Empty: the thank-you page shows a "Message us on WhatsApp" button instead.
+   */
+  groupLink: "",
+};
+
+/** Payment accounts shown on /webinar/pay, each with a Copy button. */
+export const WEBINAR_PAY = [
+  { method: "JazzCash or Easypaisa", title: "Shazal Ahmed Ali", number: "03000132773", display: "0300 0132773" },
+  { method: "Allied Bank", title: "Shazal Ahmed Ali", number: "10490010116706030016", display: "1049 0010 1167 0603 0016" },
+] as const;
+
+/** One-tap follower ranges on the payment form. Helps you spot who can afford the service later. */
+export const WEBINAR_FOLLOWERS = ["Under 5k", "5k to 10k", "10k to 30k", "30k to 100k", "100k or more"] as const;
+
+export const WEBINAR_END = new Date(new Date(WEBINAR.startsAt).getTime() + WEBINAR.minutes * 60_000).toISOString();
+
+/** Google Calendar "add event" link for the thank-you page. */
+export function calendarLink() {
+  const f = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Live Zoom: ${WEBINAR.title}`,
+    dates: `${f(WEBINAR.startsAt)}/${f(WEBINAR_END)}`,
+    details: "DirectCollabs live webinar. The Zoom link comes to your WhatsApp on the day.",
+    location: "Zoom (link on WhatsApp)",
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}

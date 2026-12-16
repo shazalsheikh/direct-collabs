@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Landing } from "@/components/lp/Landing";
-import { HEROES, type VariantId } from "@/lib/heroes";
+import { WebinarLanding } from "@/components/webinar/WebinarLanding";
 
-// Variant pages exist only to be rewrite targets. Keep them out of search; canonical is "/".
+// proxy.ts rewrites "/" with ?a= or utm_content here. While the webinar is the homepage, every variant shows it,
+// so ad links with utm_content still land on the webinar page.
 export const metadata: Metadata = { robots: { index: false, follow: false }, alternates: { canonical: "/" } };
 
 export function generateStaticParams() {
@@ -14,5 +14,5 @@ export default async function VariantPage(props: PageProps<"/v/[variant]">) {
   const { variant } = await props.params;
   const n = Number(variant);
   if (!Number.isInteger(n) || n < 1 || n > 7) notFound();
-  return <Landing hero={HEROES[n as VariantId]} />;
+  return <WebinarLanding />;
 }
