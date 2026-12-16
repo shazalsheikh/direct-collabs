@@ -28,6 +28,8 @@
   --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-serif: var(--font-lora), Georgia, serif;
+  --font-asap: var(--font-asap-src), Arial, sans-serif;
+  --font-poppins: var(--font-poppins-src), Arial, sans-serif;
 
   --radius-card: 1.25rem;
   --radius-pill: 999px;
@@ -148,12 +150,7 @@ p {
 }
 
 /* The landing page is light. Match the page edges and form controls to it. */
-html:has(.lp-dark) {
-  background: var(--color-navy);
-  color-scheme: dark;
-}
-
-html:has(.lp):not(:has(.lp-dark)) {
+html:has(.lp) {
   background: var(--color-paper);
   color-scheme: light;
 }

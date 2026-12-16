@@ -6,25 +6,35 @@ import { rs } from "@/lib/format";
 import { SITE } from "@/lib/site.config";
 import { WhatsAppFloat } from "@/components/lp/WhatsAppFloat";
 import { ViewTracker } from "./ViewTracker";
+import { asap, poppins } from "./fonts";
 
 /**
- * The webinar sales page (homepage). One centred column, one action, repeated:
+ * The webinar sales page (homepage). One centred 585px column, one action, repeated:
  * headline -> date box -> Register -> short sections, each ending in Register.
- * Same simple structure as the best-selling Pakistani webinar pages; our words, our offer.
+ *
+ * Type scale (mobile / desktop), matched to the best-selling Pakistani webinar pages:
+ *   hero      Asap 800 uppercase 30/45 -> 60/78
+ *   section   Asap 700 30/39 -> 50/65, one word in pink
+ *   sub       Asap 700 27 -> 35
+ *   body      Poppins 500 17/25.5 -> 18/27
+ *   labels    Poppins 600-700 15-16 uppercase, wide tracking
+ *   button    Inter 800 16 uppercase, 50px radius, 335px wide
+ * Light page with a soft pink fade at the top of each section.
  */
 
 const PAY = "/webinar/pay";
+const FADE = "bg-[radial-gradient(75%_55%_at_50%_0%,#fbd9e4_0%,#fff6f8_45%,#ffffff_80%)]";
 
 function Register() {
   return (
     <div className="mt-10 flex flex-col items-center">
       <Link
         href={PAY}
-        className="inline-flex min-h-16 w-full max-w-md items-center justify-center rounded-2xl bg-lime px-6 text-[17px] font-extrabold uppercase tracking-wide text-navy shadow-[0_12px_40px_-12px_rgba(200,255,46,0.6)] transition-[transform,background-color] hover:bg-white active:scale-[0.98]"
+        className="inline-flex w-full max-w-[335px] items-center justify-center rounded-[50px] bg-rose px-6 py-4 font-sans text-[16px] leading-[22px] font-extrabold uppercase text-white shadow-[0_14px_34px_-12px_rgba(184,50,95,0.65)] transition-[transform,background-color] hover:bg-[#9c2650] active:scale-[0.98]"
       >
         Register now – {rs(WEBINAR.price)}
       </Link>
-      <p className="mt-3 text-[13px] text-white/55">
+      <p className="mt-3 text-[13px] text-muted">
         <s>{rs(WEBINAR.regularPrice)}</s> · Early-bird price for the first {WEBINAR.earlyBirdSeats} seats
       </p>
     </div>
@@ -33,7 +43,7 @@ function Register() {
 
 function Icon({ d }: { d: string }) {
   return (
-    <span className="grid h-12 w-12 place-items-center rounded-xl bg-lime text-navy">
+    <span className="grid h-12 w-12 place-items-center rounded-xl bg-rose text-white shadow-[0_8px_20px_-8px_rgba(184,50,95,0.6)]">
       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={d} />
       </svg>
@@ -48,37 +58,45 @@ function DateBox() {
     { d: "M15 10l5-3v10l-5-3M4 6h11v12H4z", t: `Live online on ${WEBINAR.platform}` },
   ];
   return (
-    <div className="mx-auto mt-10 grid max-w-2xl gap-6 rounded-3xl border-2 border-lime/70 px-6 py-8 sm:grid-cols-3 sm:gap-4">
+    <div className="mx-auto mt-10 grid max-w-[585px] gap-6 rounded-3xl border-2 border-rose/30 bg-white px-6 py-8 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:grid-cols-3 sm:gap-4">
       {items.map((i) => (
         <div key={i.t} className="flex flex-col items-center gap-3 text-center">
           <Icon d={i.d} />
-          <p className="text-[15px] font-bold uppercase tracking-[0.08em] text-white">{i.t}</p>
+          <p className="text-[15px] leading-[18px] font-bold tracking-[1.7px] uppercase sm:text-[16px]">{i.t}</p>
         </div>
       ))}
     </div>
   );
 }
 
-function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
+/** Section heading with one word (or phrase) in pink, the way the reference pages do it. */
+function H2({ children, pink }: { children?: ReactNode; pink: string }) {
   return (
-    <section className="border-t border-white/8 py-16 sm:py-20">
-      <div className="mx-auto max-w-2xl px-5 text-center">
-        <h2 className="display text-[2rem] leading-[1.08] text-white sm:text-5xl">{title}</h2>
-        {children}
-      </div>
+    <h2 className="font-asap text-[30px] leading-[39px] font-bold tracking-[1.5px] sm:text-[50px] sm:leading-[65px]">
+      {children} <span className="text-rose">{pink}</span>
+    </h2>
+  );
+}
+
+function Section({ children }: { children: ReactNode }) {
+  return (
+    <section className={`${FADE} py-16 sm:py-20`}>
+      <div className="mx-auto max-w-[585px] px-5 text-center">{children}</div>
     </section>
   );
 }
 
 function Lines({ lines }: { lines: string[] }) {
   return (
-    <div className="mt-7 space-y-4 text-[18px] leading-relaxed text-white/80">
+    <div className="mt-7 space-y-4 text-[17px] leading-[25.5px] font-medium text-navy/80 sm:text-[18px] sm:leading-[27px]">
       {lines.map((l) => (
         <p key={l}>{l}</p>
       ))}
     </div>
   );
 }
+
+const card = "rounded-2xl border border-rose/15 bg-white shadow-[0_10px_30px_-22px_rgba(184,50,95,0.5)]";
 
 const COVER = [
   "Why brands skip you (and why it's not your followers)",
@@ -106,74 +124,75 @@ const FAQ: [string, string][] = [
 
 export function WebinarLanding() {
   return (
-    <div className="lp lp-dark min-h-screen bg-navy text-white">
+    <div className={`lp ${asap.variable} ${poppins.variable} min-h-screen bg-white font-poppins text-navy`}>
       <ViewTracker />
 
       {/* HERO */}
-      <header id="top" className="relative overflow-hidden pb-16 sm:pb-20">
-        <div className="pointer-events-none absolute -top-56 left-1/2 h-[30rem] w-[40rem] -translate-x-1/2 rounded-full bg-lime/10 blur-3xl" aria-hidden="true" />
-        <div className="relative mx-auto max-w-3xl px-5 text-center">
-          <p className="flex items-center justify-center gap-2 border-b border-white/8 py-5 text-[16px] font-semibold">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[13px] font-extrabold text-navy">
-              D<span className="text-rose">C</span>
+      <header id="top" className="bg-[radial-gradient(110%_70%_at_50%_0%,#f7c3d4_0%,#fde8ef_42%,#ffffff_78%)] pb-16 sm:pb-20">
+        <div className="mx-auto max-w-3xl px-5 text-center">
+          <p className="flex items-center justify-center gap-2 border-b border-rose/15 py-5 text-[16px] font-semibold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-[13px] font-bold text-white">
+              D<span className="text-[#ff7aa8]">C</span>
             </span>
             DirectCollabs
           </p>
-          <p className="mt-10 inline-flex rounded-xl border-2 border-lime/70 px-5 py-2.5 text-[13px] font-bold uppercase tracking-[0.16em] text-white">
+          <p className="mt-10 inline-flex rounded-xl border-2 border-rose/40 bg-white/70 px-5 py-2.5 text-[15px] leading-[19.5px] font-semibold tracking-[1.2px] uppercase">
             Live webinar for creators
           </p>
-          <h1 className="display mt-7 text-[2.5rem] leading-[1.02] uppercase sm:text-6xl">
-            How to get brands to <span className="text-lime">DM you</span> for paid collabs
+          <h1 className="mx-auto mt-7 max-w-[680px] font-asap text-[30px] leading-[45px] font-extrabold tracking-[-0.1px] uppercase sm:text-[60px] sm:leading-[78px]">
+            How to get brands to <span className="text-rose">DM you</span> for paid collabs
           </h1>
           <DateBox />
           <Register />
         </div>
       </header>
 
-      <Section title={<>Here&apos;s what&apos;s happening</>}>
+      <Section>
+        <H2 pink="happening">Here&apos;s what&apos;s</H2>
         <Lines
           lines={[
             "Brands in Pakistan need content every single day.",
             "Clothing, skincare, cafés, salons, jewellery. They all need creators.",
             "But they can't find you. Most brands don't even know you exist.",
             "So you DM them. They leave you on seen, or offer barter.",
-            "In this session, I'll show you how to flip it, so brands come to you.",
           ]}
         />
+        <p className="mt-6 text-[22px] leading-[28px] font-bold">In this session, I&apos;ll show you how to flip it, so brands come to you.</p>
         <Register />
       </Section>
 
-      <Section title="Why you're not getting paid collabs">
-        <Lines
-          lines={["It's not your content.", "It's not your follower count either.", "Brands only collab with the creators they see.", "If they never see you, they never pick you."]}
-        />
-        <p className="mt-6 text-[20px] font-bold text-lime">That&apos;s what this webinar fixes.</p>
+      <Section>
+        <H2 pink="paid collabs">Why you&apos;re not getting</H2>
+        <Lines lines={["It's not your content.", "It's not your follower count either.", "Brands only collab with the creators they see.", "If they never see you, they never pick you."]} />
+        <p className="mt-6 font-asap text-[22px] leading-[30.8px] font-bold text-rose">That&apos;s what this webinar fixes.</p>
         <Register />
         <DateBox />
       </Section>
 
-      <Section title="What this actually requires">
-        <ul className="mx-auto mt-8 max-w-sm space-y-3 text-left text-[18px]">
+      <Section>
+        <H2 pink="requires">What this actually</H2>
+        <ul className="mx-auto mt-8 max-w-sm space-y-3 text-left text-[17px] font-medium sm:text-[18px]">
           {["Your phone", "Your Instagram account", "60 minutes on a Sunday night", rs(WEBINAR.price)].map((x) => (
-            <li key={x} className="flex items-center gap-3 rounded-xl bg-white/5 px-4 py-3">
-              <span className="text-lime" aria-hidden="true">
+            <li key={x} className={`flex items-center gap-3 px-4 py-3 ${card}`}>
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-rose text-[13px] text-white" aria-hidden="true">
                 ✓
               </span>
               {x}
             </li>
           ))}
         </ul>
-        <p className="mt-7 text-[20px] font-bold">That&apos;s the whole list. Nothing hidden.</p>
-        <p className="mt-2 text-[17px] text-white/70">If you post content on Instagram, you can follow everything in this session.</p>
+        <p className="mt-7 font-asap text-[22px] leading-[30.8px] font-bold">That&apos;s the whole list. Nothing hidden.</p>
+        <p className="mt-2 text-[17px] leading-[27px] font-medium text-navy/70">If you post content on Instagram, you can follow everything in this session.</p>
         <Register />
       </Section>
 
-      <Section title={<>What I&apos;ll cover on {WEBINAR.dateLabel.replace("Sunday, ", "")}</>}>
+      <Section>
+        <H2 pink={WEBINAR.dateLabel.replace("Sunday, ", "")}>What I&apos;ll cover on</H2>
         <ol className="mt-8 space-y-3 text-left">
           {COVER.map((c, i) => (
-            <li key={c} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-              <span className="display shrink-0 text-2xl text-lime">{String(i + 1).padStart(2, "0")}</span>
-              <span className="text-[17px] leading-snug">{c}</span>
+            <li key={c} className={`flex items-center gap-4 p-4 ${card}`}>
+              <span className="shrink-0 font-asap text-[26px] font-extrabold text-rose">{String(i + 1).padStart(2, "0")}</span>
+              <span className="text-[16px] leading-[24px] font-medium sm:text-[17px]">{c}</span>
             </li>
           ))}
         </ol>
@@ -181,11 +200,12 @@ export function WebinarLanding() {
         <DateBox />
       </Section>
 
-      <Section title="About me">
-        <div className="mx-auto mt-8 w-56 overflow-hidden rounded-3xl border-2 border-lime/70 sm:w-64">
+      <Section>
+        <H2 pink="me">About</H2>
+        <div className="mx-auto mt-8 w-56 overflow-hidden rounded-3xl border-4 border-white shadow-[0_24px_50px_-24px_rgba(184,50,95,0.55)] sm:w-64">
           <Image src={SITE.owner.photo} alt={SITE.owner.name} width={506} height={900} className="h-auto w-full" />
         </div>
-        <p className="mt-6 text-[22px] font-bold">Hey, I&apos;m {SITE.owner.name}.</p>
+        <p className="mt-6 font-asap text-[27px] leading-[37.8px] font-bold sm:text-[35px] sm:leading-[42px]">Hey, I&apos;m {SITE.owner.name}.</p>
         <Lines
           lines={[
             "For 3 years, I've done digital marketing for brands.",
@@ -201,31 +221,36 @@ export function WebinarLanding() {
             ["0%", "cut on your deals"],
             ["Live", "real requests on screen"],
           ].map(([a, b]) => (
-            <div key={a} className="rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-4">
-              <p className="display text-2xl text-lime sm:text-3xl">{a}</p>
-              <p className="mt-1 text-[13px] text-white/60">{b}</p>
+            <div key={a} className={`px-2 py-4 ${card}`}>
+              <p className="font-asap text-[26px] font-extrabold text-rose sm:text-[32px]">{a}</p>
+              <p className="mt-1 text-[13px] text-muted">{b}</p>
             </div>
           ))}
         </div>
         <Register />
       </Section>
 
-      <Section title="This is for you if">
-        <ul className="mx-auto mt-7 max-w-md space-y-3 text-left text-[17px]">
+      <Section>
+        <h3 className="font-asap text-[27px] leading-[37.8px] font-bold tracking-[1px] sm:text-[35px] sm:leading-[42px]">
+          This is <span className="text-rose">for you</span> if
+        </h3>
+        <ul className="mx-auto mt-6 max-w-md space-y-3 text-left text-[17px] font-medium">
           {["You post content and want paid collabs, not barter", "You're tired of pitching brands who never reply", "You want brands to come to you, on your terms"].map((x) => (
             <li key={x} className="flex gap-3">
-              <span className="text-lime" aria-hidden="true">
+              <span className="text-rose" aria-hidden="true">
                 ✓
               </span>
               {x}
             </li>
           ))}
         </ul>
-        <h3 className="display mt-12 text-[1.75rem] text-white sm:text-4xl">This isn&apos;t for you if</h3>
-        <ul className="mx-auto mt-6 max-w-md space-y-3 text-left text-[17px] text-white/80">
+        <h3 className="mt-12 font-asap text-[27px] leading-[37.8px] font-bold tracking-[1px] sm:text-[35px] sm:leading-[42px]">
+          This <span className="text-rose">isn&apos;t</span> for you if
+        </h3>
+        <ul className="mx-auto mt-6 max-w-md space-y-3 text-left text-[17px] font-medium text-navy/80">
           {["You want “lakhs overnight” promises", "You register for things and never show up", "You're not ready to reply to brands fast"].map((x) => (
             <li key={x} className="flex gap-3">
-              <span className="text-rose" aria-hidden="true">
+              <span className="text-muted" aria-hidden="true">
                 ✕
               </span>
               {x}
@@ -235,31 +260,32 @@ export function WebinarLanding() {
         <Register />
       </Section>
 
-      <Section title="Real brand requests">
-        <p className="mt-5 text-[17px] text-white/70">This is what lands in a creator&apos;s inbox when brands can see her. Contact details blurred.</p>
+      <Section>
+        <H2 pink="requests">Real brand</H2>
+        <p className="mt-5 text-[17px] leading-[25.5px] font-medium text-navy/70">This is what lands in a creator&apos;s inbox when brands can see her. Contact details blurred.</p>
         <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
           {[
             ["/proof/lead-11-nov.jpg", "Jewellery brand, budget 100k+"],
             ["/proof/lead-12-nov.jpg", "Clothing brand, budget 20k to 40k"],
             ["/proof/lead-13-nov.jpg", "Makeup and skincare brand, budget 20k to 40k"],
           ].map(([src, alt]) => (
-            <div key={src} className="w-[70%] shrink-0 snap-center overflow-hidden rounded-2xl bg-white sm:w-auto">
+            <div key={src} className={`w-[70%] shrink-0 snap-center overflow-hidden sm:w-auto ${card}`}>
               <Image src={src} alt={`Brand request: ${alt}`} width={540} height={820} unoptimized loading="lazy" className="h-auto w-full" />
             </div>
           ))}
         </div>
-        <p className="mt-10 text-[13px] font-bold uppercase tracking-[0.18em] text-white/50">Creators we work with</p>
+        <p className="mt-10 text-[13px] font-semibold tracking-[1.2px] text-muted uppercase">Creators we work with</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {[
             ["Laraib Masood", "laraib_masood", "/creators/laraib.jpg", "106K"],
             ["Huda Khan", "by.hudakhan", "/creators/huda.jpg", "83.8K"],
             ["Fatima", "by.fatimakhaan", "/creators/fatima.jpg", "44.9K"],
           ].map(([n, h, p, f]) => (
-            <a key={h} href={`https://instagram.com/${h}`} target="_blank" rel="noopener" className="flex items-center gap-2.5 rounded-full bg-white/5 py-1.5 pr-4 pl-1.5 ring-1 ring-white/10">
+            <a key={h} href={`https://instagram.com/${h}`} target="_blank" rel="noopener" className={`flex items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 ${card}`}>
               <Image src={p} alt={n} width={64} height={64} className="h-9 w-9 rounded-full object-cover" />
               <span className="text-left text-[13px] leading-tight">
                 <span className="block font-semibold">{n}</span>
-                <span className="text-white/55">{f} followers</span>
+                <span className="text-muted">{f} followers</span>
               </span>
             </a>
           ))}
@@ -267,22 +293,23 @@ export function WebinarLanding() {
         <Register />
       </Section>
 
-      <Section title="Frequently asked questions">
+      <Section>
+        <H2 pink="questions">Frequently asked</H2>
         <div className="mt-8 space-y-3 text-left">
           {FAQ.map(([q, a]) => (
-            <details key={q} className="group rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-bold">
+            <details key={q} className={`group px-5 py-4 ${card}`}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] leading-[27px] font-semibold">
                 {q}
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lime text-lg text-navy transition-transform group-open:rotate-45" aria-hidden="true">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-rose text-lg text-white transition-transform group-open:rotate-45" aria-hidden="true">
                   +
                 </span>
               </summary>
-              <p className="mt-3 text-[16px] leading-relaxed text-white/70">{a}</p>
+              <p className="mt-2 text-[16px] leading-[28.8px] text-navy/70">{a}</p>
             </details>
           ))}
         </div>
         {WEBINAR.ticketRefund && (
-          <p className="mt-8 rounded-2xl border-2 border-dashed border-lime/60 px-5 py-4 text-[16px] leading-relaxed">
+          <p className="mt-8 rounded-2xl border-2 border-dashed border-rose/40 bg-white px-5 py-4 text-[16px] leading-relaxed font-medium">
             🛡️ <strong>Zero risk.</strong> Show up. If it wasn&apos;t worth {rs(WEBINAR.price)}, WhatsApp me after the session and get it back.
           </p>
         )}
@@ -290,23 +317,23 @@ export function WebinarLanding() {
         <DateBox />
       </Section>
 
-      <footer className="border-t border-white/8 px-5 pt-10 pb-28 text-center text-[13px] text-white/50">
-        <p className="font-bold uppercase tracking-[0.16em] text-white/70">Customer service</p>
-        <p className="mt-1">{WEBINAR_PAY[0].display} | WhatsApp only</p>
-        <p className="mt-5 space-x-3">
-          <Link href="/privacy" className="hover:text-white">
+      <footer className="bg-navy px-5 pt-10 pb-28 text-center text-white">
+        <p className="text-[20px] leading-[30px] font-bold tracking-[-1px] uppercase sm:text-[25px]">Customer service</p>
+        <p className="mt-1 font-sans text-[14px] leading-[20px] font-bold tracking-[1px] uppercase">{WEBINAR_PAY[0].display} | WhatsApp only</p>
+        <p className="mt-5 space-x-3 text-[14px]">
+          <Link href="/privacy" className="hover:text-[#ff7aa8]">
             Privacy Policy
           </Link>
-          <span>|</span>
-          <Link href="/terms" className="hover:text-white">
+          <span className="text-white/40">|</span>
+          <Link href="/terms" className="hover:text-[#ff7aa8]">
             Terms
           </Link>
-          <span>|</span>
-          <Link href="/refund-policy" className="hover:text-white">
+          <span className="text-white/40">|</span>
+          <Link href="/refund-policy" className="hover:text-[#ff7aa8]">
             Refund Policy
           </Link>
         </p>
-        <p className="mt-4">
+        <p className="mt-4 text-[12px] text-white/60">
           © 2026 {SITE.name}, {SITE.legal.city}
         </p>
       </footer>
