@@ -40,7 +40,7 @@ export default function WebinarPay() {
             <p className="font-asap text-[26px] leading-tight font-extrabold uppercase sm:text-[30px]">
               {rs(WEBINAR.price)} only <span className="text-rose">|</span> <s className="text-[20px] font-bold text-muted">{rs(WEBINAR.regularPrice)}</s>
             </p>
-            <SeatsLeft className="mt-2 text-[15px] font-medium" />
+            <SeatsLeft className="mt-1.5 text-[13px] text-muted" />
           </div>
 
           {/* No countdown here: "11 days left" says "no rush" at the moment of paying. Urgency is the real price rise above. */}
