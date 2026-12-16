@@ -28,7 +28,7 @@ async function compress(file: File): Promise<Blob> {
 function CopyRow({ label, title, value, display }: { label: string; title: string; value: string; display: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose/15 bg-white p-4 shadow-[0_10px_30px_-22px_rgba(184,50,95,0.5)]">
       <div className="min-w-0">
         <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-rose">{label}</p>
         <p className="tnum mt-1 truncate text-[19px] font-bold tracking-wide">{display}</p>
@@ -43,7 +43,7 @@ function CopyRow({ label, title, value, display }: { label: string; title: strin
             setTimeout(() => setCopied(false), 1800);
           } catch {}
         }}
-        className={`min-h-11 shrink-0 rounded-pill px-4 text-[14px] font-bold transition-colors ${copied ? "bg-lime text-navy" : "bg-navy text-white"}`}
+        className={`min-h-11 shrink-0 rounded-pill px-4 text-[14px] font-bold transition-colors ${copied ? "bg-navy text-white" : "bg-rose text-white"}`}
       >
         {copied ? "Copied ✓" : "Copy"}
       </button>
@@ -52,7 +52,7 @@ function CopyRow({ label, title, value, display }: { label: string; title: strin
 }
 
 const field =
-  "mt-1.5 block min-h-13 w-full rounded-2xl border border-line bg-white px-4 text-[16px] text-navy placeholder:text-muted/70 focus:border-navy focus:outline-none";
+  "mt-1.5 block min-h-13 w-full rounded-2xl border border-rose/20 bg-white px-4 text-[16px] text-navy placeholder:text-muted/70 focus:border-rose focus:outline-none";
 
 export function PayForm() {
   const router = useRouter();
@@ -116,8 +116,8 @@ export function PayForm() {
     <div className="space-y-8">
       {/* Step 1 */}
       <section>
-        <p className="flex items-center gap-3 text-[18px] font-bold">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-navy text-[14px] text-white">1</span>
+        <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose font-poppins text-[15px] text-white">1</span>
           Send {rs(WEBINAR.price)} to any account
         </p>
         <div className="mt-4 space-y-3">
@@ -130,12 +130,15 @@ export function PayForm() {
 
       {/* Step 2 */}
       <form onSubmit={submit} noValidate>
-        <p className="flex items-center gap-3 text-[18px] font-bold">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-navy text-[14px] text-white">2</span>
+        <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose font-poppins text-[15px] text-white">2</span>
           Upload it and lock your seat
         </p>
 
-        <div className="mt-4 space-y-4 rounded-[1.5rem] border border-line bg-sand/60 p-4 sm:p-6">
+        <div className="mt-4 space-y-4 rounded-[1.5rem] border-2 border-rose/25 bg-white p-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:p-6">
+          <p className="rounded-xl bg-blush/70 px-4 py-3 text-[14px] leading-relaxed">
+            <strong>Note:</strong> upload only your real payment screenshot. Random or fake pictures are rejected, and no seat is given.
+          </p>
           <label className="block">
             <span className="text-[15px] font-semibold">Payment screenshot</span>
             <input ref={fileRef} type="file" name="_file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
@@ -143,7 +146,7 @@ export function PayForm() {
               type="button"
               onClick={() => fileRef.current?.click()}
               className={`mt-1.5 flex min-h-28 w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-4 text-[15px] font-semibold ${
-                file ? "border-navy bg-white" : "border-rose/50 bg-white text-rose"
+                file ? "border-rose bg-white" : "border-rose/50 bg-blush/30 text-rose"
               }`}
             >
               {preview ? (
@@ -186,11 +189,10 @@ export function PayForm() {
           <button
             type="submit"
             disabled={busy}
-            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-pill bg-rose text-[17px] font-bold text-white transition-[transform,opacity] active:scale-[0.98] disabled:opacity-60"
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-[50px] bg-rose font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(184,50,95,0.65)] transition-[transform,opacity] hover:bg-[#9c2650] active:scale-[0.98] disabled:opacity-60"
           >
-            {busy ? "Locking your seat…" : `Lock my seat →`}
+            {busy ? "Locking your seat…" : "Lock my seat →"}
           </button>
-          <p className="text-center text-[13px] text-muted">Only upload your real payment screenshot. We check every one.</p>
         </div>
       </form>
     </div>

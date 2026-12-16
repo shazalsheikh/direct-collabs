@@ -6,6 +6,7 @@ import { rs } from "@/lib/format";
 import { SITE } from "@/lib/site.config";
 import { ViewTracker } from "./ViewTracker";
 import { asap, poppins } from "./fonts";
+import { COVER } from "./content";
 
 /**
  * The webinar sales page (homepage). One centred 585px column, one action, repeated:
@@ -97,18 +98,6 @@ function Lines({ lines }: { lines: string[] }) {
 
 const card = "rounded-2xl border border-rose/15 bg-white shadow-[0_10px_30px_-22px_rgba(184,50,95,0.5)]";
 
-const COVER = [
-  "Why brands skip you (and why it's not your followers)",
-  "The Reverse Pitch: how brand owners end up in your DMs",
-  "Live demo: real brand requests coming in, on screen",
-  "Which brands pay creators, and how much",
-  "How to quote your rate so brands say yes",
-  "The 3 barter traps that keep you working for free",
-  "How creators with 5k to 50k followers get paid collabs",
-  "Live Q&A. Ask me anything, even “is this a scam?”",
-  "Bonus: my creator rate card, yours to keep",
-  "Your exact next step, so you leave knowing what to do this week",
-];
 
 const FAQ: [string, string][] = [
   ["Is this a scam?", `Fair question. It's a live ${WEBINAR.platform} with my face on camera, and you can ask me anything.${WEBINAR.ticketRefund ? ` If you show up and feel it wasn't worth ${rs(WEBINAR.price)}, WhatsApp me and I'll send it back.` : ""}`],

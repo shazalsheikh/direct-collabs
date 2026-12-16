@@ -78,3 +78,16 @@ export async function listWebinarRegistrations(): Promise<WebinarReg[] | null> {
   }
   return rows.map((r) => ({ ...r, receiptUrl: urls.get(r.utm?.receipt) ?? null }));
 }
+
+/** Early-bird seats taken for this webinar: every registration that wasn't rejected (same rule as /admin). */
+export async function countWebinarSeatsTaken(): Promise<number | null> {
+  const client = db();
+  if (!client) return null;
+  const { count, error } = await client
+    .from("applications")
+    .select("id", { count: "exact", head: true })
+    .eq("utm->>kind", "webinar")
+    .eq("utm->>webinar", WEBINAR.id)
+    .neq("status", "Not a fit");
+  return error ? null : (count ?? 0);
+}

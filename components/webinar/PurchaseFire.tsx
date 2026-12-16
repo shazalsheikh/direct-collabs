@@ -23,5 +23,5 @@ export function PurchaseFire() {
   useEffect(() => {
     if (ref) trackPurchaseClient({ ref: `webinar-${ref}`, value: WEBINAR.price, eventId });
   }, [ref, eventId]);
-  return ref ? <p className="mt-3 text-[14px] text-white/50">Your reference: {ref}</p> : null;
+  return ref ? <p className="mt-3 text-[14px] text-muted">Your reference: {ref}</p> : null;
 }

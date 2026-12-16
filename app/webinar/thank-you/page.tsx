@@ -1,74 +1,96 @@
 import type { Metadata } from "next";
 import { WEBINAR, calendarLink } from "@/lib/webinar.config";
 import { whatsappLink } from "@/lib/site.config";
-import { Wrap } from "@/components/lp/ui";
 import { Countdown } from "@/components/webinar/Countdown";
 import { PurchaseFire } from "@/components/webinar/PurchaseFire";
+import { asap, poppins } from "@/components/webinar/fonts";
 
 export const metadata: Metadata = { title: "You're in", robots: { index: false, follow: false } };
 
-/** Step 3: confirmation. Fires Purchase, gets her into the WhatsApp group and her calendar. */
+const FADE = "bg-[radial-gradient(75%_55%_at_50%_0%,#fbd9e4_0%,#fff6f8_45%,#ffffff_80%)]";
+
+/**
+ * Step 3: confirmation, in the same structure as the best-selling Pakistani webinar funnels:
+ * you're in -> three things (show up live, bring a question, join early) -> WhatsApp group -> "you did".
+ * Fires Purchase, and adds a calendar button so more buyers actually show up.
+ */
 export default function WebinarThankYou() {
   const wa = whatsappLink(`Hi! I just paid for the ${WEBINAR.dateShort} live Zoom and uploaded my screenshot.`);
   const join = WEBINAR.groupLink || wa;
+  const day = WEBINAR.dateLabel.replace("Sunday, ", "");
 
   return (
-    <div className="lp min-h-screen bg-paper pb-16 text-navy">
-      <div className="bg-navy text-white">
-        <Wrap className="max-w-xl py-10 text-center sm:py-14">
+    <div className={`lp ${asap.variable} ${poppins.variable} min-h-screen bg-white pb-16 font-poppins text-navy`}>
+      <header className="bg-[radial-gradient(110%_70%_at_50%_0%,#f7c3d4_0%,#fde8ef_42%,#ffffff_78%)] pb-12">
+        <div className="mx-auto max-w-[585px] px-5 pt-12 text-center">
           <p className="text-5xl" aria-hidden="true">
             🎉
           </p>
-          <h1 className="display mt-4 text-[2.6rem] leading-[1] sm:text-6xl">
-            You&apos;re in<span className="text-lime">!</span>
+          <h1 className="mt-4 font-asap text-[30px] leading-[39px] font-extrabold uppercase italic sm:text-[44px] sm:leading-[54px]">
+            You&apos;re in. Your seat for <span className="text-rose">{day}</span> is booked.
           </h1>
-          <p className="mt-4 text-[17px] leading-relaxed text-white/75">
-            We got your screenshot. We check every payment and confirm your seat on WhatsApp within a few hours.
-          </p>
+          <p className="mt-4 text-[16px] leading-[25px] text-navy/70">We check every payment and confirm your seat on WhatsApp within a few hours.</p>
           <PurchaseFire />
           <div className="mt-7 flex justify-center">
-            <Countdown />
+            <Countdown tone="light" />
           </div>
-        </Wrap>
-      </div>
+        </div>
+      </header>
 
-      <Wrap className="max-w-xl pt-8">
-        <p className="text-center text-[13px] font-bold uppercase tracking-[0.2em] text-rose">Don&apos;t close this page yet</p>
-        <ol className="mt-5 space-y-3">
-          <li className="rounded-2xl border border-line bg-white p-5">
-            <p className="text-[17px] font-bold">1. {WEBINAR.groupLink ? "Join the WhatsApp group" : "Say hi on WhatsApp"}</p>
-            <p className="mt-1 text-[15px] text-muted">The Zoom link, reminders and your bonus come here.</p>
-            {join && (
-              <a
-                href={join}
-                target="_blank"
-                rel="noopener"
-                className="mt-4 flex min-h-13 items-center justify-center gap-2 rounded-pill bg-[#25D366] text-[16px] font-bold text-white active:scale-[0.98]"
-              >
-                {WEBINAR.groupLink ? "Join the WhatsApp group" : "Message us on WhatsApp"} →
-              </a>
-            )}
-          </li>
-          <li className="rounded-2xl border border-line bg-white p-5">
-            <p className="text-[17px] font-bold">2. Put it in your calendar</p>
-            <p className="mt-1 text-[15px] text-muted">
-              {WEBINAR.dateLabel}, {WEBINAR.timeLabel}. Set it now so you don&apos;t forget.
+      <section className={`${FADE} py-14`}>
+        <div className="mx-auto max-w-[585px] px-5 text-center">
+          <h2 className="font-asap text-[30px] leading-[39px] font-bold tracking-[1.5px] uppercase">
+            Three <span className="text-rose">things</span>
+          </h2>
+          <div className="mt-6 space-y-4 text-[17px] leading-[27px]">
+            <p>
+              <strong>Show up live.</strong> There&apos;s no recording. The Q&amp;A is the whole point.
             </p>
+            <p>
+              <strong>Come with one question.</strong> I&apos;ll answer it honestly, even if the answer is &quot;this isn&apos;t for you&quot;.
+            </p>
+            <p>
+              <strong>Join 5 minutes early.</strong>
+            </p>
+          </div>
+          <a
+            href={calendarLink()}
+            target="_blank"
+            rel="noopener"
+            className="mt-7 inline-flex min-h-12 items-center justify-center rounded-[50px] border-2 border-navy px-6 text-[15px] font-bold"
+          >
+            📅 Add it to my calendar
+          </a>
+        </div>
+      </section>
+
+      <section className={`${FADE} py-14`}>
+        <div className="mx-auto max-w-[585px] px-5 text-center">
+          <h2 className="font-asap text-[30px] leading-[39px] font-bold tracking-[1.5px] uppercase">
+            Join the <span className="text-[#1faa53]">WhatsApp</span> group
+          </h2>
+          <p className="mt-5 text-[17px] leading-[27px]">Everyone attending gets added here.</p>
+          <p className="mt-2 text-[17px] leading-[27px]">The Zoom link, reminders and updates go out in this group first.</p>
+          {join && (
             <a
-              href={calendarLink()}
+              href={join}
               target="_blank"
               rel="noopener"
-              className="mt-4 flex min-h-13 items-center justify-center rounded-pill border border-navy text-[16px] font-bold active:scale-[0.98]"
+              className="mt-7 inline-flex w-full max-w-[335px] items-center justify-center gap-2 rounded-[50px] bg-[#1faa53] px-6 py-4 font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(37,211,102,0.7)] active:scale-[0.98]"
             >
-              Add to Google Calendar
+              {WEBINAR.groupLink ? "Join the WhatsApp group" : "Message us on WhatsApp"}
             </a>
-          </li>
-          <li className="rounded-2xl border border-line bg-white p-5">
-            <p className="text-[17px] font-bold">3. Bring one question</p>
-            <p className="mt-1 text-[15px] text-muted">The thing that&apos;s stopping you from getting paid collabs right now. I&apos;ll answer it live.</p>
-          </li>
-        </ol>
-      </Wrap>
+          )}
+        </div>
+      </section>
+
+      <section className="px-5 pt-12 text-center">
+        <p className="font-asap text-[26px] leading-[34px] font-bold uppercase">
+          Most creators who saw the ad <span className="text-rose">never</span> made it here.
+        </p>
+        <p className="mt-3 font-asap text-[30px] font-extrabold text-rose uppercase">You did.</p>
+        <p className="mt-6 text-[17px] font-semibold">✨ See you on {WEBINAR.dateLabel} ✨</p>
+      </section>
     </div>
   );
 }
