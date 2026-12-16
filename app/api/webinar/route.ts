@@ -5,6 +5,7 @@ import { WEBINAR, WEBINAR_FOLLOWERS } from "@/lib/webinar.config";
 import { normalizePkPhone, cleanHandle } from "@/lib/format";
 import { sendCapiEvent } from "@/lib/capi";
 import { SITE } from "@/lib/site.config";
+import { PIXEL_ID } from "@/lib/pixel";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 const MAX = 5 * 1024 * 1024;
@@ -69,13 +70,13 @@ export async function POST(req: Request) {
       fbclid: short(attr.fbclid),
     });
 
-    // Server half of Purchase. No-op until NEXT_PUBLIC_PIXEL_ID and META_CAPI_TOKEN are set.
+    // Server half of Purchase. No-op until META_CAPI_TOKEN is set.
     const ck = req.headers.get("cookie");
     const ip = req.headers.get("x-nf-client-connection-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
     const ua = req.headers.get("user-agent");
     after(() =>
       sendCapiEvent({
-        pixelId: process.env.NEXT_PUBLIC_PIXEL_ID,
+        pixelId: PIXEL_ID,
         token: process.env.META_CAPI_TOKEN,
         eventName: "Purchase",
         eventId,

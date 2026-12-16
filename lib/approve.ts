@@ -3,6 +3,7 @@ import { appendEvent, updateOrder, newAccessToken, applyLinkedApproval, type Ord
 import { sendAccessEmail } from "./email";
 import { sendCapiEvent } from "./capi";
 import { SITE } from "./site.config";
+import { PIXEL_ID } from "@/lib/pixel";
 
 /**
  * Manual approval from /admin. Same side effects as the Edge Function's
@@ -22,7 +23,7 @@ export async function approveManually(order: OrderCurrent, note = "Marked as pai
       ? sendAccessEmail({ apiKey: process.env.RESEND_API_KEY, from: process.env.RESEND_FROM, to: order.email, name: order.name ?? "", plan: order.plan === "pro" ? "course" : "Basic", ref: order.ref, accessUrl, whatsappUrl: SITE.whatsappNumber ? `https://wa.me/${SITE.whatsappNumber}` : undefined })
       : Promise.resolve({ sent: false, error: "no email" }),
     sendCapiEvent({
-      pixelId: process.env.NEXT_PUBLIC_PIXEL_ID,
+      pixelId: PIXEL_ID,
       token: process.env.META_CAPI_TOKEN,
       eventId: order.event_id ?? `purchase-${order.id}`,
       value: order.pay_in_2?.enabled && !order.pay_in_2.first_paid ? order.pay_in_2.first : order.amount,

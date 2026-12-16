@@ -7,6 +7,7 @@
  * with the SAME event_id so Meta dedups).
  */
 import { readAttribution } from "./attribution";
+import { PIXEL_ID } from "@/lib/pixel";
 
 export type MetaEvent = "PageView" | "ViewContent" | "Lead" | "InitiateCheckout" | "AddPaymentInfo";
 
@@ -20,7 +21,7 @@ declare global {
   }
 }
 
-const PIXEL = process.env.NEXT_PUBLIC_PIXEL_ID ?? "";
+const PIXEL = PIXEL_ID;
 const GA4 = process.env.NEXT_PUBLIC_GA4_ID ?? "";
 const GADS = process.env.NEXT_PUBLIC_GADS_ID ?? "";
 const GADS_LABEL = process.env.NEXT_PUBLIC_GADS_CONVERSION_LABEL ?? "";

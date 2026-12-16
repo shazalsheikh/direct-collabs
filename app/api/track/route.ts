@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sendCapiEvent } from "@/lib/capi";
 import { SITE } from "@/lib/site.config";
+import { PIXEL_ID } from "@/lib/pixel";
 
 const ALLOWED = new Set(["PageView", "ViewContent", "Lead", "InitiateCheckout", "AddPaymentInfo"]);
 
@@ -11,10 +12,10 @@ function cookie(header: string | null, name: string) {
 
 /**
  * POST /api/track. Server half of a browser event, same event_id so Meta dedups.
- * No-op (204) until NEXT_PUBLIC_PIXEL_ID and META_CAPI_TOKEN are set.
+ * No-op (204) until META_CAPI_TOKEN is set.
  */
 export async function POST(req: Request) {
-  const pixelId = process.env.NEXT_PUBLIC_PIXEL_ID;
+  const pixelId = PIXEL_ID;
   const token = process.env.META_CAPI_TOKEN;
   if (!pixelId || !token) return new NextResponse(null, { status: 204 });
 
