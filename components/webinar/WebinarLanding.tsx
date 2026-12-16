@@ -171,18 +171,29 @@ export function WebinarLanding() {
 
       <Section>
         <H2 pink="requires">What this actually</H2>
-        <ul className="mx-auto mt-8 max-w-sm space-y-3 text-left text-[17px] font-medium sm:text-[18px]">
-          {["Your phone", "Your Instagram account"].map((x) => (
+        <p className="mt-8 text-[13px] font-semibold tracking-[1.2px] text-rose uppercase">You need</p>
+        <ul className="mx-auto mt-3 max-w-sm space-y-3 text-left text-[17px] font-medium sm:text-[18px]">
+          {["Your phone", "Your Instagram (even with 5k followers)", "The free Zoom app"].map((x) => (
             <li key={x} className={`flex items-center gap-3 px-4 py-3 ${card}`}>
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-rose text-[13px] text-white" aria-hidden="true">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-rose text-[13px] text-white" aria-hidden="true">
                 ✓
               </span>
               {x}
             </li>
           ))}
         </ul>
-        <p className="mt-7 font-asap text-[22px] leading-[30.8px] font-bold">That&apos;s the whole list. Nothing hidden.</p>
-        <p className="mt-2 text-[17px] leading-[27px] font-medium text-navy/70">If you post content on Instagram, you can follow everything in this session.</p>
+        <p className="mt-9 text-[13px] font-semibold tracking-[1.2px] text-muted uppercase">You don&apos;t need</p>
+        <ul className="mx-auto mt-3 max-w-sm space-y-3 text-left text-[17px] font-medium sm:text-[18px]">
+          {["100k followers", "A manager or an agency", "To DM brands every day", "Any tech skills"].map((x) => (
+            <li key={x} className="flex items-center gap-3 rounded-2xl border border-dashed border-navy/15 px-4 py-3 text-navy/60">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy/10 text-[12px] text-navy/60" aria-hidden="true">
+                ✕
+              </span>
+              <span className="line-through decoration-navy/30">{x}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 font-asap text-[22px] leading-[30.8px] font-bold">That&apos;s the whole list. Nothing hidden.</p>
         <Register />
       </Section>
 
