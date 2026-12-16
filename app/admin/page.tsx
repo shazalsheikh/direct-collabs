@@ -10,6 +10,9 @@ import { countVerifiedSales } from "@/lib/db";
 import { FOUNDING } from "@/lib/offer.config";
 import { listApplications } from "@/lib/applications";
 import { listWebinarRegistrations } from "@/lib/webinar";
+import { loadDashboard } from "@/lib/webinar-dashboard";
+import { WebinarDashboard } from "@/components/admin/WebinarDashboard";
+import { WebinarRegs } from "@/components/admin/WebinarRegs";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -33,6 +36,17 @@ async function AdminData({ searchParams }: { searchParams: PageProps<"/admin">["
   if (!snap.configured && process.env.NODE_ENV !== "production" && sp.demo === "1") snap = demoSnapshot(range);
   const proSold = FOUNDING.enabled ? await countVerifiedSales("pro") : null;
   const foundingHit = proSold !== null && proSold >= FOUNDING.limit;
-  const [apps, regs] = await Promise.all([listApplications(), listWebinarRegistrations()]);
-  return <AdminDashboard snap={snap} foundingHit={foundingHit} apps={apps} regs={regs} />;
+  const [apps, regs, dash] = await Promise.all([listApplications(), listWebinarRegistrations(), loadDashboard(sp)]);
+  // Light dashboard on top (the `adm` class switches the page to a light background, see globals.css),
+  // then the seats to verify, then the old service records, folded away.
+  return (
+    <div className="adm mx-auto w-full max-w-6xl px-4 pt-5 pb-16 font-sans text-navy sm:px-6">
+      <WebinarDashboard d={dash} />
+      {snap.configured && <WebinarRegs regs={regs} />}
+      <details className="mt-12 rounded-2xl bg-ink">
+        <summary className="cursor-pointer list-none px-5 py-4 text-[14px] font-semibold text-bone-2">Older: service applications and checkout orders ▾</summary>
+        <AdminDashboard snap={snap} foundingHit={foundingHit} apps={apps} regs={regs} legacy />
+      </details>
+    </div>
+  );
 }

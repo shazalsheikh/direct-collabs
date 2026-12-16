@@ -193,3 +193,13 @@ html:has(.lp) {
     animation: none !important;
   }
 }
+
+/* /admin is light (warm off-white), like the Digital Lawyer dashboard. The old dark records sit in a dark panel. */
+html:has(.adm) {
+  background: #f4f0e9;
+  color-scheme: light;
+}
+html:has(.adm) body {
+  background: #f4f0e9;
+  color: var(--color-navy);
+}

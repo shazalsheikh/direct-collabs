@@ -29,7 +29,8 @@ function ago(iso: string) {
 const fmtRs = (n: number) => rs(n);
 const fmtN = (n: number) => num(n);
 
-export function AdminDashboard({ snap, foundingHit = false, apps = null, regs = null }: { snap: AdminSnapshot; foundingHit?: boolean; apps?: Application[] | null; regs?: WebinarReg[] | null }) {
+/** `legacy`: render only the old service applications and checkout orders (the webinar dashboard sits above). */
+export function AdminDashboard({ snap, foundingHit = false, apps = null, regs = null, legacy = false }: { snap: AdminSnapshot; foundingHit?: boolean; apps?: Application[] | null; regs?: WebinarReg[] | null; legacy?: boolean }) {
   const [bucket, setBucket] = useState<Bucket>("review");
   const leads = snap.orders.filter((o) => o.status === "Lead");
   const review = snap.orders.filter((o) => o.status === "Needs review" || o.status === "Submitted" || o.status === "Rejected");
@@ -39,6 +40,7 @@ export function AdminDashboard({ snap, foundingHit = false, apps = null, regs = 
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-5 sm:px-6">
+      {!legacy && (
       <header className="flex items-center justify-between gap-3">
         <p className="display text-lg">
           Direct<span className="text-lime">Collabs</span> <span className="text-bone-3">admin</span>
@@ -56,6 +58,7 @@ export function AdminDashboard({ snap, foundingHit = false, apps = null, regs = 
           </form>
         </div>
       </header>
+      )}
 
       {foundingHit && (
         <div role="alert" className="mt-5 rounded-card border-2 border-coral bg-ink-2 p-4 text-sm">
@@ -75,7 +78,7 @@ export function AdminDashboard({ snap, foundingHit = false, apps = null, regs = 
       )}
 
       {/* Creator applications: the main thing now that the site takes applications, not payments. */}
-      {snap.configured && <WebinarRegs regs={regs} />}
+      {snap.configured && !legacy && <WebinarRegs regs={regs} />}
       {snap.configured && <Applications apps={apps ? apps.filter((a) => a.utm?.kind !== "webinar") : apps} />}
 
       {/* Old checkout orders. Kept so past payments stay visible. */}

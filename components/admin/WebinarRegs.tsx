@@ -4,14 +4,15 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { WebinarReg } from "@/lib/webinar";
 import { WEBINAR } from "@/lib/webinar.config";
-import { rs } from "@/lib/format";
 
 /**
- * Paid webinar seats, newest first. Open the screenshot, check it against your JazzCash / bank app,
- * then Verify (or Reject). Verify opens WhatsApp with the confirmation message ready to send.
+ * Paid webinar seats for the current webinar, newest first, in tabs: To verify / Verified / Rejected / All.
+ * Open the screenshot, check it against your JazzCash / bank app, then Verify (or Reject).
+ * Verify opens WhatsApp with the confirmation message ready to send.
  * Stored statuses: New = to verify, Won = verified, Not a fit = rejected.
  */
 const LABEL: Record<string, string> = { New: "To verify", Won: "Verified", "Not a fit": "Rejected" };
+type Tab = "New" | "Won" | "Not a fit" | "all";
 
 function ago(iso: string) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -21,41 +22,43 @@ function ago(iso: string) {
 }
 
 export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
+  const mine = (regs ?? []).filter((r) => r.utm?.webinar === WEBINAR.id);
+  const [tab, setTab] = useState<Tab>(mine.some((r) => r.status === "New") ? "New" : "all");
   if (!regs) return null;
-  const mine = regs.filter((r) => r.utm?.webinar === WEBINAR.id);
-  const toVerify = mine.filter((r) => r.status === "New").length;
-  const verified = mine.filter((r) => r.status === "Won").length;
-  const seatsTaken = mine.filter((r) => r.status !== "Not a fit").length;
-  const seatsLeft = Math.max(0, WEBINAR.earlyBirdSeats - seatsTaken);
+  const count = (t: Tab) => (t === "all" ? mine.length : mine.filter((r) => r.status === t).length);
+  const list = tab === "all" ? mine : mine.filter((r) => r.status === tab);
+
   return (
-    <section className="mt-5">
-      <div className="rounded-card border border-lime bg-ink-2 p-5">
-        <p className="text-[11px] uppercase tracking-[0.14em] text-bone-3">
-          Webinar {WEBINAR.dateShort} · {rs(WEBINAR.price)} seats
+    <section className="mt-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <p className="font-serif text-[24px] text-navy">
+          Seats for {WEBINAR.dateShort}
+          <span className="ml-2 text-[14px] text-[#6f675c]">{mine.length} uploads</span>
         </p>
-        <div className="mt-2 grid grid-cols-3 gap-3">
-          <div>
-            <p className={`display tnum text-4xl ${toVerify ? "text-lime" : ""}`}>{toVerify}</p>
-            <p className="text-[12px] text-bone-3">to verify</p>
-          </div>
-          <div>
-            <p className="display tnum text-4xl">{verified}</p>
-            <p className="text-[12px] text-bone-3">verified ({rs(verified * WEBINAR.price)})</p>
-          </div>
-          <div>
-            <p className={`display tnum text-4xl ${seatsLeft === 0 ? "text-coral" : ""}`}>{seatsLeft}</p>
-            <p className="text-[12px] text-bone-3">early-bird seats left</p>
-          </div>
-        </div>
-        {seatsLeft === 0 && WEBINAR.price < WEBINAR.regularPrice && (
-          <p className="mt-3 text-[13px] text-coral">
-            Early-bird seats are gone. Change WEBINAR.price to {WEBINAR.regularPrice} in lib/webinar.config.ts and push, so the page stays honest.
-          </p>
-        )}
+      </div>
+      <div className="mt-3 flex gap-1 overflow-x-auto rounded-full border border-[#e4dccd] bg-white p-1 text-[14px] font-semibold">
+        {(
+          [
+            ["New", "To verify"],
+            ["Won", "Verified"],
+            ["Not a fit", "Rejected"],
+            ["all", "All"],
+          ] as [Tab, string][]
+        ).map(([t, label]) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTab(t)}
+            className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 ${tab === t ? "bg-navy text-white" : "text-navy/70"}`}
+          >
+            {label}
+            <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === t ? "bg-white/15" : t === "New" && count(t) ? "bg-rose text-white" : "bg-[#f1ece3]"}`}>{count(t)}</span>
+          </button>
+        ))}
       </div>
       <ul className="mt-3 space-y-2">
-        {mine.length === 0 && <li className="rounded-card border border-dashed border-ink-4 p-6 text-center text-sm text-bone-3">No webinar seats yet.</li>}
-        {mine.map((r) => (
+        {list.length === 0 && <li className="rounded-2xl border border-dashed border-[#e4dccd] bg-white p-6 text-center text-sm text-[#6f675c]">Nothing here.</li>}
+        {list.map((r) => (
           <Row key={r.id} r={r} />
         ))}
       </ul>
@@ -88,55 +91,57 @@ function Row({ r }: { r: WebinarReg }) {
   }
 
   return (
-    <li className={`rounded-card border bg-ink-2 p-4 ${status === "New" ? "border-lime" : "border-ink-4"}`}>
+    <li className={`rounded-2xl border bg-white p-4 ${status === "New" ? "border-rose/40" : "border-[#e8e1d4]"}`}>
       <div className="flex gap-4">
         {r.receiptUrl ? (
           <a href={r.receiptUrl} target="_blank" rel="noopener" className="shrink-0" title="Open the full screenshot">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={r.receiptUrl} alt={`Payment screenshot from ${r.name}`} className="h-28 w-20 rounded-lg bg-ink object-cover" loading="lazy" />
+            <img src={r.receiptUrl} alt={`Payment screenshot from ${r.name}`} className="h-28 w-20 rounded-lg bg-[#f1ece3] object-cover" loading="lazy" />
           </a>
         ) : (
-          <div className="grid h-28 w-20 shrink-0 place-items-center rounded-lg bg-ink text-[11px] text-bone-3">No image</div>
+          <div className="grid h-28 w-20 shrink-0 place-items-center rounded-lg bg-[#f1ece3] text-[11px] text-[#6f675c]">No image</div>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="truncate font-semibold">{r.name}</p>
-            <span className="shrink-0 text-[12px] text-bone-3">{ago(r.created_at)} ago</span>
+            <p className="truncate font-semibold text-navy">{r.name}</p>
+            <span className="shrink-0 text-[12px] text-[#6f675c]">{ago(r.created_at)} ago</span>
           </div>
-          <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener" className="text-sm text-bone-2 underline underline-offset-4">
+          <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener" className="text-sm text-navy/80 underline underline-offset-4">
             @{r.instagram}
           </a>
-          <p className="mt-1 text-[13px] text-bone-3">
+          <p className="mt-1 text-[13px] text-[#6f675c]">
             {r.followers ? `${r.followers} · ` : ""}+{r.whatsapp}
             {r.note ? ` · ${r.note}` : ""}
           </p>
-          <p className={`mt-2 inline-flex rounded-md px-2 py-0.5 text-[12px] font-semibold ${status === "Won" ? "bg-lime/15 text-lime" : status === "Not a fit" ? "bg-coral/15 text-coral" : "bg-bone/10 text-bone"}`}>
+          <p
+            className={`mt-2 inline-flex rounded-md px-2 py-0.5 text-[12px] font-semibold ${status === "Won" ? "bg-[#2f7d4f]/10 text-[#2f7d4f]" : status === "Not a fit" ? "bg-[#c0392b]/10 text-[#c0392b]" : "bg-rose/10 text-rose"}`}
+          >
             {LABEL[status] ?? status}
           </p>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {status !== "Won" && (
-          <button type="button" disabled={pending} onClick={() => set("Won")} className="min-h-10 rounded-pill bg-lime px-4 text-sm font-semibold text-ink">
+          <button type="button" disabled={pending} onClick={() => set("Won")} className="min-h-10 rounded-full bg-navy px-4 text-sm font-semibold text-white">
             Verify + WhatsApp {first}
           </button>
         )}
         {status === "Won" && (
-          <a href={wa} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center rounded-pill bg-lime px-4 text-sm font-semibold text-ink">
+          <a href={wa} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center rounded-full bg-[#1faa53] px-4 text-sm font-semibold text-white">
             WhatsApp {first} again
           </a>
         )}
         {status !== "Not a fit" && (
-          <button type="button" disabled={pending} onClick={() => set("Not a fit")} className="min-h-10 rounded-pill border border-ink-4 px-4 text-sm text-bone-2">
+          <button type="button" disabled={pending} onClick={() => set("Not a fit")} className="min-h-10 rounded-full border border-[#e4dccd] px-4 text-sm text-navy/70">
             Reject
           </button>
         )}
         {status !== "New" && (
-          <button type="button" disabled={pending} onClick={() => set("New")} className="min-h-10 rounded-pill px-3 text-sm text-bone-3">
+          <button type="button" disabled={pending} onClick={() => set("New")} className="min-h-10 rounded-full px-3 text-sm text-[#6f675c]">
             Undo
           </button>
         )}
-        {err && <span className="self-center text-[13px] text-coral">{err}</span>}
+        {err && <span className="self-center text-[13px] text-[#c0392b]">{err}</span>}
       </div>
     </li>
   );
