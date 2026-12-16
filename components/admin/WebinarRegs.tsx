@@ -69,7 +69,7 @@ function Row({ r }: { r: WebinarReg }) {
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const first = r.name.split(" ")[0];
-  const confirmMsg = `Hi ${first}! ✅ Your seat for the live class on ${WEBINAR.dateLabel} at ${WEBINAR.timeLabel} is confirmed. I'll send the class link here on the day.${WEBINAR.groupLink ? ` Join the group for reminders: ${WEBINAR.groupLink}` : ""} See you there!`;
+  const confirmMsg = `Hi ${first}! ✅ Your seat for the live Zoom class on ${WEBINAR.dateLabel} at ${WEBINAR.timeLabel} is confirmed. I'll send the Zoom link here on the day.${WEBINAR.groupLink ? ` Join the group for reminders: ${WEBINAR.groupLink}` : ""} See you there!`;
   const wa = `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(confirmMsg)}`;
 
   async function set(next: "Won" | "Not a fit" | "New") {

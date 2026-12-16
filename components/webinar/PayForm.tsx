@@ -75,7 +75,7 @@ export function PayForm() {
     const fd = new FormData(e.currentTarget);
     const errs: Errors = {};
     if (String(fd.get("name") ?? "").trim().length < 2) errs.name = "Your name, please.";
-    if (!/^(\+?92|0)?3\d{9}$/.test(String(fd.get("whatsapp") ?? "").replace(/[\s-]/g, ""))) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The class link comes here.";
+    if (!/^(\+?92|0)?3\d{9}$/.test(String(fd.get("whatsapp") ?? "").replace(/[\s-]/g, ""))) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
     if (String(fd.get("instagram") ?? "").replace("@", "").trim().length < 2) errs.instagram = "Your Instagram handle.";
     if (!file) errs.receipt = "Upload your payment screenshot.";
     setErrors(errs);
@@ -186,7 +186,7 @@ export function PayForm() {
           <label className="block">
             <span className="text-[15px] font-semibold">WhatsApp number</span>
             <input name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="03XX XXXXXXX" className={field} />
-            <span className="mt-1 block text-[13px] text-muted">The class link and reminders come here.</span>
+            <span className="mt-1 block text-[13px] text-muted">The Zoom link and reminders come here.</span>
             {err("whatsapp")}
           </label>
           <label className="block">

@@ -49,7 +49,7 @@ export default function WebinarThankYou() {
         <h2 className="mt-6 font-asap text-[20px] font-bold tracking-[1.5px] uppercase">
           Join the <span className="text-[#1faa53]">WhatsApp</span> group
         </h2>
-        <p className="mt-1 text-[14px] leading-[21px] text-navy/70">The class link and reminders go out here first.</p>
+        <p className="mt-1 text-[14px] leading-[21px] text-navy/70">The Zoom link and reminders go out here first.</p>
         {join && (
           <a
             href={join}

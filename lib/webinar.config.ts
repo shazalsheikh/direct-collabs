@@ -13,8 +13,8 @@ export const WEBINAR = {
   dateLabel: "Sunday, 27 December",
   dateShort: "Sun 27 Dec",
   timeLabel: "8:30 PM (PKT)",
-  /** Zoom vs YouTube is still open, so every page says "Live online". Change here once decided. */
-  platform: "Live online",
+  /** Shown in the hero chip, the link preview and the terms. Zoom Pro holds 100 people; add Large Meetings for more. */
+  platform: "Live on Zoom",
 
   price: 499,
   /** Shown struck through. The real price once the early-bird seats are gone: raise `price` to this by hand. */
@@ -51,8 +51,8 @@ export function calendarLink() {
     action: "TEMPLATE",
     text: `Live class: ${WEBINAR.title}`,
     dates: `${f(WEBINAR.startsAt)}/${f(WEBINAR_END)}`,
-    details: "DirectCollabs live class. The link comes to your WhatsApp on the day.",
-    location: "Online (link on WhatsApp)",
+    details: "DirectCollabs live class on Zoom. The link comes to your WhatsApp on the day.",
+    location: "Zoom (link on WhatsApp)",
   });
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
