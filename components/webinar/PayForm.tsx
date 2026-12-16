@@ -2,11 +2,11 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { WEBINAR, WEBINAR_PAY, WEBINAR_FOLLOWERS } from "@/lib/webinar.config";
+import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { readAttribution } from "@/lib/attribution";
 
-type Errors = Partial<Record<"name" | "whatsapp" | "instagram" | "followers" | "receipt" | "form", string>>;
+type Errors = Partial<Record<"name" | "whatsapp" | "instagram" | "receipt" | "form", string>>;
 
 /** Shrinks a phone screenshot to a light JPEG before upload, so slow mobile data never fails the form. */
 async function compress(file: File): Promise<Blob> {
@@ -57,7 +57,6 @@ const field =
 export function PayForm() {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [followers, setFollowers] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -78,7 +77,6 @@ export function PayForm() {
     if (String(fd.get("name") ?? "").trim().length < 2) errs.name = "Your name, please.";
     if (!/^(\+?92|0)?3\d{9}$/.test(String(fd.get("whatsapp") ?? "").replace(/[\s-]/g, ""))) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
     if (String(fd.get("instagram") ?? "").replace("@", "").trim().length < 2) errs.instagram = "Your Instagram handle.";
-    if (!followers) errs.followers = "Tap one.";
     if (!file) errs.receipt = "Upload your payment screenshot.";
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -88,7 +86,6 @@ export function PayForm() {
 
     setBusy(true);
     const eventId = crypto.randomUUID();
-    fd.set("followers", followers);
     fd.set("event_id", eventId);
     fd.set("attribution", JSON.stringify(readAttribution()));
     const blob = await compress(file as File);
@@ -177,32 +174,6 @@ export function PayForm() {
             <span className="text-[15px] font-semibold">Instagram handle</span>
             <input name="instagram" autoCapitalize="none" autoCorrect="off" placeholder="@yourhandle" className={field} />
             {err("instagram")}
-          </label>
-          <fieldset>
-            <legend className="text-[15px] font-semibold">Your followers</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {WEBINAR_FOLLOWERS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => {
-                    setFollowers(f);
-                    setErrors((e) => ({ ...e, followers: undefined }));
-                  }}
-                  aria-pressed={followers === f}
-                  className={`min-h-11 rounded-pill border px-4 text-[14px] font-semibold ${followers === f ? "border-navy bg-navy text-white" : "border-line bg-white text-navy"}`}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
-            {err("followers")}
-          </fieldset>
-          <label className="block">
-            <span className="text-[15px] font-semibold">
-              Transaction ID <span className="font-normal text-muted">(optional)</span>
-            </span>
-            <input name="txn" placeholder="From your JazzCash / bank receipt" className={field} />
           </label>
           {/* Honeypot: hidden from people, bots fill it. */}
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />

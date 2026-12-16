@@ -27,8 +27,6 @@ export async function saveWebinarRegistration(r: {
   name: string;
   whatsapp: string;
   instagram: string;
-  followers: string;
-  txn: string;
   receipt: { bytes: ArrayBuffer; type: string; ext: string };
   utm: Record<string, string>;
   fbp: string | null;
@@ -46,10 +44,9 @@ export async function saveWebinarRegistration(r: {
       name: r.name,
       whatsapp: r.whatsapp,
       instagram: r.instagram,
-      followers: r.followers,
+      followers: "", // column is NOT NULL; the webinar form no longer asks for followers
       rate: "Webinar ticket",
       paid_status: `Paid ${WEBINAR.price}`,
-      note: r.txn ? `Txn ID: ${r.txn}` : null,
       utm: { ...r.utm, kind: "webinar", webinar: WEBINAR.id, receipt: path, amount: String(WEBINAR.price) },
       fbp: r.fbp,
       fbc: r.fbc,

@@ -107,7 +107,7 @@ function Row({ r }: { r: WebinarReg }) {
             @{r.instagram}
           </a>
           <p className="mt-1 text-[13px] text-bone-3">
-            {r.followers} · +{r.whatsapp}
+            {r.followers ? `${r.followers} · ` : ""}+{r.whatsapp}
             {r.note ? ` · ${r.note}` : ""}
           </p>
           <p className={`mt-2 inline-flex rounded-md px-2 py-0.5 text-[12px] font-semibold ${status === "Won" ? "bg-lime/15 text-lime" : status === "Not a fit" ? "bg-coral/15 text-coral" : "bg-bone/10 text-bone"}`}>

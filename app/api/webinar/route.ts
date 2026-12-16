@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { saveWebinarRegistration } from "@/lib/webinar";
 import { DbUnavailable } from "@/lib/orders";
-import { WEBINAR, WEBINAR_FOLLOWERS } from "@/lib/webinar.config";
+import { WEBINAR } from "@/lib/webinar.config";
 import { normalizePkPhone, cleanHandle } from "@/lib/format";
 import { sendCapiEvent } from "@/lib/capi";
 import { SITE } from "@/lib/site.config";
@@ -38,8 +38,6 @@ export async function POST(req: Request) {
   if (!whatsapp) fields.whatsapp = "WhatsApp number like 03XX XXXXXXX.";
   const instagram = cleanHandle(str(form.get("instagram"), 60));
   if (instagram.length < 2) fields.instagram = "Your Instagram handle.";
-  const followers = str(form.get("followers"), 40);
-  if (!(WEBINAR_FOLLOWERS as readonly string[]).includes(followers)) fields.followers = "Tap one.";
   const file = form.get("receipt");
   if (!(file instanceof File) || file.size === 0) fields.receipt = "Upload your payment screenshot.";
   else if (!TYPES[file.type]) fields.receipt = "A photo (JPG, PNG) or PDF, please.";
@@ -61,8 +59,6 @@ export async function POST(req: Request) {
       name,
       whatsapp: whatsapp as string,
       instagram,
-      followers,
-      txn: str(form.get("txn"), 80),
       receipt: { bytes: await f.arrayBuffer(), type: f.type, ext: TYPES[f.type] },
       utm,
       fbp: short(attr.fbp),
