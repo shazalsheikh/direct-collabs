@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { WEBINAR } from "@/lib/webinar.config";
+import { rs } from "@/lib/format";
 
 /**
  * Real early-bird scarcity from /api/webinar/seats. With few sales, "48 of 50 left" reads as
@@ -25,7 +26,7 @@ export function SeatsLeft({ className = "" }: { className?: string }) {
           🔥 Only <strong className="text-rose">{left} of {total}</strong> early-bird seats left
         </>
       ) : (
-        <>🔥 Early-bird price for the first {total} seats only</>
+        <>🔥 Price goes to {rs(WEBINAR.regularPrice)} after the first {total} seats</>
       )}
     </p>
   );

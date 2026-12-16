@@ -5,7 +5,6 @@ import { rs } from "@/lib/format";
 import { PayForm } from "@/components/webinar/PayForm";
 import { ViewTracker } from "@/components/webinar/ViewTracker";
 import { WhatsAppFloat } from "@/components/lp/WhatsAppFloat";
-import { Countdown } from "@/components/webinar/Countdown";
 import { SeatsLeft } from "@/components/webinar/SeatsLeft";
 import { COVER } from "@/components/webinar/content";
 import { asap, poppins } from "@/components/webinar/fonts";
@@ -44,12 +43,8 @@ export default function WebinarPay() {
             <SeatsLeft className="mt-2 text-[15px] font-medium" />
           </div>
 
-          {/* Real countdown to the session, not a resetting timer */}
-          <p className="mt-6 text-[13px] font-semibold tracking-[1.2px] text-muted uppercase">Live session starts in</p>
-          <div className="mt-3 flex justify-center">
-            <Countdown tone="light" />
-          </div>
-          <p className="mt-4 text-[15px] font-bold tracking-[1px] uppercase">
+          {/* No countdown here: "11 days left" says "no rush" at the moment of paying. Urgency is the real price rise above. */}
+          <p className="mt-6 text-[15px] font-bold tracking-[1px] uppercase">
             {WEBINAR.dateLabel} · {WEBINAR.timeLabel}
           </p>
         </div>

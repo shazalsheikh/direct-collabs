@@ -137,7 +137,7 @@ export function PayForm() {
 
         <div className="mt-4 space-y-4 rounded-[1.5rem] border-2 border-rose/25 bg-white p-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:p-6">
           <p className="rounded-xl bg-blush/70 px-4 py-3 text-[14px] leading-relaxed">
-            <strong>Note:</strong> upload only your real payment screenshot. Random or fake pictures are rejected, and no seat is given.
+            ✅ We match every screenshot with our JazzCash and bank app before confirming your seat.
           </p>
           <label className="block">
             <span className="text-[15px] font-semibold">Payment screenshot</span>
