@@ -46,7 +46,7 @@ export const SITE = {
   legal: {
     entity: "DirectCollabs", // TODO: registered business name if any
     city: "Islamabad, Pakistan",
-    lastUpdated: "2026-11-13",
+    lastUpdated: "2026-12-16",
   },
 } as const;
 
