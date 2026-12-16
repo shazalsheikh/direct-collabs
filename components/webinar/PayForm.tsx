@@ -136,9 +136,7 @@ export function PayForm() {
         </p>
 
         <div className="mt-4 space-y-4 rounded-[1.5rem] border-2 border-rose/25 bg-white p-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:p-6">
-          <p className="rounded-xl bg-blush/70 px-4 py-3 text-[14px] leading-relaxed">
-            ✅ We match every screenshot with our JazzCash and bank app before confirming your seat.
-          </p>
+          <p className="text-[13px] leading-snug text-muted">We confirm your seat after matching your screenshot.</p>
           <label className="block">
             <span className="text-[15px] font-semibold">Payment screenshot</span>
             <input ref={fileRef} type="file" name="_file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
