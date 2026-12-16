@@ -29,7 +29,7 @@ export const WEBINAR = {
    * Where confirmed attendees go. Paste the WhatsApp group invite link here (https://chat.whatsapp.com/...).
    * Empty: the thank-you page shows a "Message us on WhatsApp" button instead.
    */
-  groupLink: "",
+  groupLink: "https://chat.whatsapp.com/BU4mat7aA59K598nfnpCYR",
 };
 
 /** Payment accounts shown on /webinar/pay, each with a Copy button. */
