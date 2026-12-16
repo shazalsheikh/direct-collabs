@@ -6,7 +6,7 @@
 export const WEBINAR = {
   /** Stored on every registration, so the next webinar's sign-ups stay separate in /admin. */
   id: "2026-12-27",
-  title: "Stop DMing brands. Make them DM you.",
+  title: "How to get brands to DM you for paid collabs",
   /** Start time with the Pakistan offset, so the countdown is right on every phone. */
   startsAt: "2026-12-27T20:30:00+05:00",
   minutes: 60,

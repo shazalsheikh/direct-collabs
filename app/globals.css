@@ -148,7 +148,12 @@ p {
 }
 
 /* The landing page is light. Match the page edges and form controls to it. */
-html:has(.lp) {
+html:has(.lp-dark) {
+  background: var(--color-navy);
+  color-scheme: dark;
+}
+
+html:has(.lp):not(:has(.lp-dark)) {
   background: var(--color-paper);
   color-scheme: light;
 }
