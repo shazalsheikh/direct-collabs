@@ -31,12 +31,12 @@ export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
   return (
     <section className="mt-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="font-serif text-[24px] text-navy">
+        <p className="font-asap text-[24px] font-extrabold text-navy">
           Seats for {WEBINAR.dateShort}
-          <span className="ml-2 text-[14px] text-[#6f675c]">{mine.length} uploads</span>
+          <span className="ml-2 text-[14px] text-muted">{mine.length} uploads</span>
         </p>
       </div>
-      <div className="mt-3 flex gap-1 overflow-x-auto rounded-full border border-[#e4dccd] bg-white p-1 text-[14px] font-semibold">
+      <div className="mt-3 flex gap-1 overflow-x-auto rounded-full border border-rose/20 bg-white p-1 text-[14px] font-semibold">
         {(
           [
             ["New", "To verify"],
@@ -49,15 +49,15 @@ export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 ${tab === t ? "bg-navy text-white" : "text-navy/70"}`}
+            className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 ${tab === t ? "bg-rose text-white" : "text-navy/70"}`}
           >
             {label}
-            <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === t ? "bg-white/15" : t === "New" && count(t) ? "bg-rose text-white" : "bg-[#f1ece3]"}`}>{count(t)}</span>
+            <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === t ? "bg-white/15" : t === "New" && count(t) ? "bg-rose text-white" : "bg-blush"}`}>{count(t)}</span>
           </button>
         ))}
       </div>
       <ul className="mt-3 space-y-2">
-        {list.length === 0 && <li className="rounded-2xl border border-dashed border-[#e4dccd] bg-white p-6 text-center text-sm text-[#6f675c]">Nothing here.</li>}
+        {list.length === 0 && <li className="rounded-2xl border border-dashed border-rose/20 bg-white p-6 text-center text-sm text-muted">Nothing here.</li>}
         {list.map((r) => (
           <Row key={r.id} r={r} />
         ))}
@@ -91,25 +91,25 @@ function Row({ r }: { r: WebinarReg }) {
   }
 
   return (
-    <li className={`rounded-2xl border bg-white p-4 ${status === "New" ? "border-rose/40" : "border-[#e8e1d4]"}`}>
+    <li className={`rounded-2xl border bg-white p-4 ${status === "New" ? "border-rose/40" : "border-rose/15"}`}>
       <div className="flex gap-4">
         {r.receiptUrl ? (
           <a href={r.receiptUrl} target="_blank" rel="noopener" className="shrink-0" title="Open the full screenshot">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={r.receiptUrl} alt={`Payment screenshot from ${r.name}`} className="h-28 w-20 rounded-lg bg-[#f1ece3] object-cover" loading="lazy" />
+            <img src={r.receiptUrl} alt={`Payment screenshot from ${r.name}`} className="h-28 w-20 rounded-lg bg-blush object-cover" loading="lazy" />
           </a>
         ) : (
-          <div className="grid h-28 w-20 shrink-0 place-items-center rounded-lg bg-[#f1ece3] text-[11px] text-[#6f675c]">No image</div>
+          <div className="grid h-28 w-20 shrink-0 place-items-center rounded-lg bg-blush text-[11px] text-muted">No image</div>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="truncate font-semibold text-navy">{r.name}</p>
-            <span className="shrink-0 text-[12px] text-[#6f675c]">{ago(r.created_at)} ago</span>
+            <span className="shrink-0 text-[12px] text-muted">{ago(r.created_at)} ago</span>
           </div>
           <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener" className="text-sm text-navy/80 underline underline-offset-4">
             @{r.instagram}
           </a>
-          <p className="mt-1 text-[13px] text-[#6f675c]">
+          <p className="mt-1 text-[13px] text-muted">
             {r.followers ? `${r.followers} · ` : ""}+{r.whatsapp}
             {r.note ? ` · ${r.note}` : ""}
           </p>
@@ -122,7 +122,7 @@ function Row({ r }: { r: WebinarReg }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {status !== "Won" && (
-          <button type="button" disabled={pending} onClick={() => set("Won")} className="min-h-10 rounded-full bg-navy px-4 text-sm font-semibold text-white">
+          <button type="button" disabled={pending} onClick={() => set("Won")} className="min-h-10 rounded-full bg-rose px-4 text-sm font-semibold text-white hover:bg-[#9c2650]">
             Verify + WhatsApp {first}
           </button>
         )}
@@ -132,12 +132,12 @@ function Row({ r }: { r: WebinarReg }) {
           </a>
         )}
         {status !== "Not a fit" && (
-          <button type="button" disabled={pending} onClick={() => set("Not a fit")} className="min-h-10 rounded-full border border-[#e4dccd] px-4 text-sm text-navy/70">
+          <button type="button" disabled={pending} onClick={() => set("Not a fit")} className="min-h-10 rounded-full border border-rose/20 px-4 text-sm text-navy/70">
             Reject
           </button>
         )}
         {status !== "New" && (
-          <button type="button" disabled={pending} onClick={() => set("New")} className="min-h-10 rounded-full px-3 text-sm text-[#6f675c]">
+          <button type="button" disabled={pending} onClick={() => set("New")} className="min-h-10 rounded-full px-3 text-sm text-muted">
             Undo
           </button>
         )}

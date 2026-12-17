@@ -17,7 +17,7 @@ export function DashFilters({ source, from, to, custom }: { source: Source; from
     router.push(`/admin?${q.toString()}`);
   }
 
-  const box = "min-h-11 rounded-xl border border-[#e4dccd] bg-white px-3 text-[15px] text-navy focus:border-navy focus:outline-none";
+  const box = "min-h-11 rounded-xl border border-rose/20 bg-white px-3 text-[15px] text-navy focus:border-rose focus:outline-none";
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <select aria-label="Source" value={source} onChange={(e) => go({ src: e.target.value === "all" ? null : e.target.value })} className={`${box} pr-8`}>

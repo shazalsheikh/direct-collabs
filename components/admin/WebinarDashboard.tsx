@@ -31,20 +31,20 @@ function Delta({ now, before, money = false, invert = false }: { now: number; be
   );
 }
 
-function Tile({ label, value, sub, tone = "plain", className = "" }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "plain" | "gold" | "sand" | "alert"; className?: string }) {
-  const bg =
-    tone === "gold"
-      ? "bg-[linear-gradient(135deg,#fdf6ea,#f6ead3)] border-[#e9d9b8]"
-      : tone === "sand"
-        ? "bg-[linear-gradient(135deg,#f7f3ec,#efe8dc)] border-[#e4dccd]"
-        : tone === "alert"
-          ? "bg-white border-rose/40"
-          : "bg-white border-[#e8e1d4]";
+function Tile({ label, value, sub, tone = "plain", className = "" }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "plain" | "hero" | "soft" | "alert"; className?: string }) {
+  const hero = tone === "hero";
+  const bg = hero
+    ? "border-rose bg-[linear-gradient(135deg,#c23a68,#a52a54)] text-white shadow-[0_18px_40px_-20px_rgba(184,50,95,0.75)]"
+    : tone === "soft"
+      ? "border-rose/15 bg-blush/55"
+      : tone === "alert"
+        ? "border-2 border-rose bg-white"
+        : "border-rose/15 bg-white";
   return (
-    <div className={`rounded-2xl border p-4 shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:p-5 ${bg} ${className}`}>
-      <p className="text-[11px] font-semibold tracking-[0.14em] text-[#6f675c] uppercase">{label}</p>
-      <p className="mt-1.5 font-serif text-[30px] leading-tight text-navy tabular-nums sm:text-[34px]">{value}</p>
-      {sub && <div className="mt-1 text-[13px] leading-snug text-[#6f675c]">{sub}</div>}
+    <div className={`rounded-[20px] border p-4 sm:p-5 ${bg} ${className}`}>
+      <p className={`text-[11px] font-semibold tracking-[0.14em] uppercase ${hero ? "text-white/80" : "text-muted"}`}>{label}</p>
+      <p className={`mt-1.5 font-asap text-[30px] leading-tight font-extrabold tabular-nums sm:text-[34px] ${hero ? "" : "text-navy"}`}>{value}</p>
+      {sub && <div className={`mt-1 text-[13px] leading-snug ${hero ? "text-white/85 [&_*]:!text-white" : "text-muted"}`}>{sub}</div>}
     </div>
   );
 }
@@ -70,10 +70,10 @@ function Bars({
   const bw = Math.max(2, Math.min(28, slot * 0.32));
   const y = (v: number) => H - (v / max) * (H - 8);
   return (
-    <div className="rounded-2xl border border-[#e8e1d4] bg-white p-4 sm:p-5">
+    <div className="rounded-2xl border border-rose/15 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-serif text-[20px] text-navy">{title}</p>
-        <p className="flex gap-4 text-[13px] text-[#6f675c]">
+        <p className="font-asap text-[20px] font-bold text-navy">{title}</p>
+        <p className="flex gap-4 text-[13px] text-muted">
           {[a, b].map((s) => (
             <span key={s.label} className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />
@@ -84,13 +84,13 @@ function Bars({
       </div>
       <div className="relative mt-4 pl-10">
         {[1, 0.66, 0.33].map((f) => (
-          <span key={f} className="absolute left-0 w-9 text-right text-[11px] text-[#9a9184] tabular-nums" style={{ top: `${(1 - f) * 100}%`, transform: "translateY(-50%)" }}>
+          <span key={f} className="absolute left-0 w-9 text-right text-[11px] text-muted/70 tabular-nums" style={{ top: `${(1 - f) * 100}%`, transform: "translateY(-50%)" }}>
             {fmt(Math.round(max * f))}
           </span>
         ))}
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-48 w-full" role="img" aria-label={title}>
           {[0.33, 0.66, 1].map((f) => (
-            <line key={f} x1="0" x2={W} y1={y(max * f)} y2={y(max * f)} stroke="#eee8de" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <line key={f} x1="0" x2={W} y1={y(max * f)} y2={y(max * f)} stroke="#f6dbe4" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           ))}
           {days.map((d, i) => {
             const cx = i * slot + slot / 2;
@@ -108,7 +108,7 @@ function Bars({
             );
           })}
         </svg>
-        <div className="mt-1 flex justify-between text-[11px] text-[#9a9184]">
+        <div className="mt-1 flex justify-between text-[11px] text-muted/70">
           <span>{days[0] ? fmtDay(days[0].day) : ""}</span>
           {days.length > 2 && <span>{fmtDay(days[Math.floor(days.length / 2)].day)}</span>}
           <span>{days.length > 1 ? fmtDay(days[days.length - 1].day) : ""}</span>
@@ -139,27 +139,27 @@ export function WebinarDashboard({ d }: { d: Dashboard }) {
             D<span className="text-[#ff7aa8]">C</span>
           </span>
           <div className="leading-tight">
-            <p className="font-serif text-[22px] text-navy">DirectCollabs</p>
-            <p className="text-[12px] tracking-[0.12em] text-[#6f675c] uppercase">Updated {updated}</p>
+            <p className="font-asap text-[22px] font-extrabold text-navy">DirectCollabs</p>
+            <p className="text-[12px] tracking-[0.12em] text-muted uppercase">Updated {updated}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`/admin?${new URLSearchParams({ ...(d.preset === "custom" ? { from: d.from, to: d.to } : { p: d.preset }), ...(d.source !== "all" ? { src: d.source } : {}) })}`} className="inline-flex min-h-11 items-center rounded-full border border-[#e4dccd] bg-white px-4 text-[14px] font-semibold text-navy">
+          <Link href={`/admin?${new URLSearchParams({ ...(d.preset === "custom" ? { from: d.from, to: d.to } : { p: d.preset }), ...(d.source !== "all" ? { src: d.source } : {}) })}`} className="inline-flex min-h-11 items-center rounded-full border border-rose/20 bg-white px-4 text-[14px] font-semibold text-navy">
             Refresh
           </Link>
           <form method="post" action="/api/admin/logout">
-            <button className="min-h-11 rounded-full border border-[#e4dccd] bg-white px-4 text-[14px] font-semibold text-navy">Sign out</button>
+            <button className="min-h-11 rounded-full border border-rose/20 bg-white px-4 text-[14px] font-semibold text-navy">Sign out</button>
           </form>
         </div>
       </header>
 
-      <div className="mt-5 rounded-2xl border border-[#e8e1d4] bg-white/70 p-4 sm:p-5">
+      <div className="mt-5 rounded-2xl border border-rose/15 bg-white/80 p-4 backdrop-blur sm:p-5">
         <div className="flex flex-wrap gap-2">
           {PRESETS.map(([p, label]) => (
             <Link
               key={p}
               href={q(p)}
-              className={`inline-flex min-h-10 items-center rounded-full border px-4 text-[14px] font-semibold ${d.preset === p ? "border-navy bg-navy text-white" : "border-[#e4dccd] bg-white text-navy"}`}
+              className={`inline-flex min-h-10 items-center rounded-full border px-4 text-[14px] font-semibold ${d.preset === p ? "border-rose bg-rose text-white shadow-[0_8px_20px_-10px_rgba(184,50,95,0.8)]" : "border-rose/20 bg-white text-navy"}`}
             >
               {label}
             </Link>
@@ -168,7 +168,7 @@ export function WebinarDashboard({ d }: { d: Dashboard }) {
         <Suspense>
           <DashFilters source={d.source} from={d.from} to={d.to} custom={d.preset === "custom"} />
         </Suspense>
-        <p className="mt-3 text-[13px] text-[#6f675c]">
+        <p className="mt-3 text-[13px] text-muted">
           {fmtDay(d.from)} to {fmtDay(d.to, true)}
           {d.prevFrom ? ` · compared with the previous ${n} day${n === 1 ? "" : "s"}` : ""}
           {d.source !== "all" ? ` · ${d.source === "meta" ? "Meta ads only" : "non-ad traffic only"}` : ""}
@@ -178,7 +178,7 @@ export function WebinarDashboard({ d }: { d: Dashboard }) {
       {/* Row 1: money in */}
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Tile
-          tone="gold"
+          tone="hero"
           className="col-span-2"
           label="Revenue (verified)"
           value={rs(cur.revenue)}
@@ -211,21 +211,21 @@ export function WebinarDashboard({ d }: { d: Dashboard }) {
       {/* Row 2: what the ads cost and what's left */}
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Tile
-          tone="sand"
+          tone="soft"
           label="Ad cost"
           value={ads ? rs(ads.cost) : "–"}
           sub={ads ? `incl. ${rs(ads.tax)} card tax${ads.checkouts ? ` · ${rs(Math.round(ads.cost / ads.checkouts))} per checkout` : ""}${ads.currency !== "PKR" ? ` · in ${ads.currency}` : ""}` : noAds}
         />
         <Tile
-          tone="sand"
+          tone="soft"
           label="Profit after ads"
           value={profit === null ? "–" : <span className={profit < 0 ? "text-[#c0392b]" : "text-[#2f7d4f]"}>{rs(profit)}</span>}
           sub={profit === null ? noAds : `${cur.revenue ? `margin ${pct(profit / cur.revenue)}` : "no revenue yet"}${prevProfit !== null ? ` · prev ${rs(prevProfit)}` : ""}`}
         />
-        <Tile tone="sand" label="Cost per sale" value={cps === null ? "–" : rs(cps)} sub={ads ? (prevCps !== null ? `prev ${rs(prevCps)}` : cur.sales ? "" : "no verified sales yet") : noAds} />
-        <Tile tone="sand" label="ROAS" value={roas === null ? "–" : `${roas.toFixed(2)}x`} sub={ads ? (prevRoas !== null ? `prev ${prevRoas.toFixed(2)}x` : "revenue ÷ ad cost") : noAds} />
+        <Tile tone="soft" label="Cost per sale" value={cps === null ? "–" : rs(cps)} sub={ads ? (prevCps !== null ? `prev ${rs(prevCps)}` : cur.sales ? "" : "no verified sales yet") : noAds} />
+        <Tile tone="soft" label="ROAS" value={roas === null ? "–" : `${roas.toFixed(2)}x`} sub={ads ? (prevRoas !== null ? `prev ${prevRoas.toFixed(2)}x` : "revenue ÷ ad cost") : noAds} />
         <Tile
-          tone="sand"
+          tone="soft"
           className="col-span-2 lg:col-span-1"
           label="Checkout to sale"
           value={ads && ads.checkouts ? pct(cur.sales / ads.checkouts) : "–"}
@@ -238,15 +238,15 @@ export function WebinarDashboard({ d }: { d: Dashboard }) {
         <Bars
           title="Uploads and sales by day"
           days={d.days}
-          a={{ key: "uploads", label: "Uploads", color: "#6f86a6" }}
-          b={{ key: "sales", label: "Verified", color: "#1c1a17" }}
+          a={{ key: "uploads", label: "Uploads", color: "#f1a9bf" }}
+          b={{ key: "sales", label: "Verified", color: "#b8325f" }}
           fmt={(v) => String(v)}
         />
         <Bars
           title="Revenue vs ad cost by day"
           days={d.days}
-          a={{ key: "revenue", label: "Revenue", color: "#b8913f" }}
-          b={{ key: "adCost", label: "Ad cost", color: "#a7b0bf" }}
+          a={{ key: "revenue", label: "Revenue", color: "#b8325f" }}
+          b={{ key: "adCost", label: "Ad cost", color: "#17151c" }}
           fmt={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
         />
       </div>

@@ -13,6 +13,7 @@ import { listWebinarRegistrations } from "@/lib/webinar";
 import { loadDashboard } from "@/lib/webinar-dashboard";
 import { WebinarDashboard } from "@/components/admin/WebinarDashboard";
 import { WebinarRegs } from "@/components/admin/WebinarRegs";
+import { asap, poppins } from "@/components/webinar/fonts";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -40,7 +41,7 @@ async function AdminData({ searchParams }: { searchParams: PageProps<"/admin">["
   // Light dashboard on top (the `adm` class switches the page to a light background, see globals.css),
   // then the seats to verify, then the old service records, folded away.
   return (
-    <div className="adm mx-auto w-full max-w-6xl px-4 pt-5 pb-16 font-sans text-navy sm:px-6">
+    <div className={`adm ${asap.variable} ${poppins.variable} mx-auto w-full max-w-6xl px-4 pt-5 pb-16 font-poppins text-navy sm:px-6`}>
       <WebinarDashboard d={dash} />
       {snap.configured && <WebinarRegs regs={regs} />}
       <details className="mt-12 rounded-2xl bg-ink">

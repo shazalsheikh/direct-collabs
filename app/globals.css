@@ -194,12 +194,13 @@ html:has(.lp) {
   }
 }
 
-/* /admin is light (warm off-white), like the Digital Lawyer dashboard. The old dark records sit in a dark panel. */
+/* /admin uses the webinar offer's look: the pink hero glow, rose accents, Asap + Poppins.
+   The old dark records sit in a dark panel at the bottom. */
 html:has(.adm) {
-  background: #f4f0e9;
+  background: #fff8fa;
   color-scheme: light;
 }
 html:has(.adm) body {
-  background: #f4f0e9;
+  background: radial-gradient(120% 560px at 50% 0%, #f7c3d4 0%, #fde8ef 45%, #fff8fa 100%) no-repeat, #fff8fa;
   color: var(--color-navy);
 }
