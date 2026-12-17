@@ -4,14 +4,18 @@
  */
 
 export const WEBINAR = {
-  /** Stored on every registration, so the next webinar's sign-ups stay separate in /admin. */
+  /**
+   * Stored on every registration, so the next webinar's sign-ups stay separate in /admin.
+   * Kept as "2026-12-27" after the class moved to 3 Jan: the people who already booked keep their
+   * seats and stay in the seat count. Change it only for a brand-new webinar.
+   */
   id: "2026-12-27",
   title: "How to get brands to DM you for paid collabs",
   /** Start time with the Pakistan offset, so the countdown is right on every phone. */
-  startsAt: "2026-12-27T20:30:00+05:00",
+  startsAt: "2027-01-03T20:30:00+05:00",
   minutes: 60,
-  dateLabel: "Sunday, 27 December",
-  dateShort: "Sun 27 Dec",
+  dateLabel: "Sunday, 3 January",
+  dateShort: "Sun 3 Jan",
   timeLabel: "8:30 PM (PKT)",
   /** Shown in the hero chip, the link preview and the terms. Zoom Pro holds 100 people; add Large Meetings for more. */
   platform: "Live on Zoom",
