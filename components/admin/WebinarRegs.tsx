@@ -160,8 +160,15 @@ function Check({ r }: { r: WebinarReg }) {
     read = JSON.parse(u.read || "{}");
   } catch {}
   const seen = [read.amount != null ? `Rs ${read.amount}` : "", read.to ?? "", read.acct ?? "", u.txn ? `TID ${u.txn}` : ""].filter(Boolean).join(" · ");
-  const tone = u.check === "pass" ? "text-[#2f7d4f]" : u.check === "fail" ? "text-[#c0392b]" : "text-muted";
-  const head = u.check === "pass" ? "✅ Auto-verified" : u.check === "fail" ? `⚠️ ${u.check_reason || "Failed check"}` : "🕑 Not auto-checked, check by hand";
+  const tone = u.check === "pass" ? "text-[#2f7d4f]" : u.check === "fail" ? "text-[#c0392b]" : u.check === "review" ? "text-[#b7791f]" : "text-muted";
+  const head =
+    u.check === "pass"
+      ? "✅ Auto-verified"
+      : u.check === "fail"
+        ? `⛔ ${u.check_reason || "Failed check"}`
+        : u.check === "review"
+          ? `🔎 Check by hand: ${u.check_reason}`
+          : "🕑 Not auto-checked, check by hand";
   return (
     <div className="mt-1.5 text-[12px] leading-snug">
       <p className={`font-semibold ${tone}`}>{head}</p>

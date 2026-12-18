@@ -29,7 +29,9 @@ const PROMPT =
   "This is a screenshot a customer in Pakistan uploaded as proof of a money transfer " +
   "(JazzCash, Easypaisa, or a bank app such as Allied Bank, Meezan, HBL, UBL, SadaPay, NayaPay). " +
   "Read the RECEIVER (the 'To' / beneficiary side), not the sender. Copy names, numbers and IDs exactly as printed, " +
-  "keeping * or x masking as it appears. Do not guess: if a field isn't visible, return null. " +
+  "keeping * or x masking as it appears. For receiver_account prefer the receiver's mobile number, account number or IBAN " +
+  "over a bank or wallet label. For txn_id use the Transaction ID / TID / Reference / STAN, whichever is printed. " +
+  "Do not guess: if a field isn't visible, return null. Mark looks_edited only for real signs of tampering, not for unusual layouts. " +
   "If it's not a payment receipt at all, set readable to false.";
 
 let client: Anthropic | null = null;
@@ -51,7 +53,7 @@ export async function readReceipt(bytes: ArrayBuffer, mediaType: string): Promis
       fallbacks: "default",
       // Reading a receipt is simple extraction: low effort keeps the wait short.
       output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      messages: [{ role: "user", content: [file, { type: "text", text: PROMPT }] }],
+      messages: [{ role: "user", content: [file, { type: "text", text: `${PROMPT} Today is ${new Date().toISOString().slice(0, 10)} (PKT); a date today or in the last few days is normal.` }] }],
     });
     if (res.stop_reason !== "end_turn") return null;
     const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");

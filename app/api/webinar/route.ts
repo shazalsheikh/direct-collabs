@@ -32,7 +32,8 @@ function cookie(header: string | null, name: string) {
  * A paid webinar seat: details + payment screenshot.
  * The screenshot is read by Claude and checked (receiver, amount, success, transaction ID, date, reuse):
  *  - pass   -> saved as verified ("Won"), Purchase sent, buyer goes to the thank-you page with the group link
- *  - fail   -> saved for the record (holds no seat), 422 with a plain message so they can upload again
+ *  - review -> looks genuine but something's missing: saved "to verify" with the reason, buyer goes through
+ *  - block  -> clearly wrong: saved for the record (holds no seat), 422 with a plain message to upload again
  *  - can't check (no key, timeout, API error) -> saved "to verify" like before and let through;
  *    the admin check and WhatsApp group approval are the safety net.
  */
@@ -84,8 +85,8 @@ export async function POST(req: Request) {
       const txnUsed = txn ? (await receiptAlreadyUsed(txn, "-")).txnUsed : false;
       verdict = checkReceipt(read, RULES, { now: new Date(), txnUsed, imageUsed: used.imageUsed });
       check = {
-        check: verdict.ok ? "pass" : "fail",
-        check_reason: verdict.ok ? "" : verdict.reason,
+        check: verdict.result === "pass" ? "pass" : verdict.result === "review" ? "review" : "fail",
+        check_reason: verdict.result === "pass" ? "" : verdict.reason,
         hash,
         txn: txn ?? "",
         read: JSON.stringify({ amount: read.amount, to: read.receiver_name, acct: read.receiver_account, date: read.date, status: read.status, notes: read.notes }).slice(0, 600),
@@ -99,14 +100,14 @@ export async function POST(req: Request) {
       city,
       receipt: { bytes, type: f.type, ext: TYPES[f.type] },
       utm,
-      status: verdict?.ok ? "Won" : "New",
+      status: verdict?.result === "pass" ? "Won" : "New",
       check,
       fbp: short(attr.fbp),
       fbc: short(attr.fbc),
       fbclid: short(attr.fbclid),
     });
 
-    if (verdict && !verdict.ok) {
+    if (verdict?.result === "block") {
       return NextResponse.json({ error: "receipt", kind: verdict.kind, fields: { receipt: verdict.message } }, { status: 422 });
     }
 

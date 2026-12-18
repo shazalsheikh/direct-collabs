@@ -1,14 +1,14 @@
 /**
  * Rules for a webinar payment screenshot. Pure: no network, no database, so it can be tested on its own.
  *
- * Passes when ALL of these hold:
- *  - Paid to us: the receiver number's visible digits match one of our accounts (masked digits like
- *    0300****773 are fine), or, when no number is shown, the receiver name contains "Shazal"
- *    (or is masked like "SHA*** ALI").
- *  - Amount is the seat price or 1 rupee more (Rs 499 or Rs 500).
- *  - It says successful, has a transaction ID, and that ID / image hasn't been used for another seat.
- *  - It's from the last 3 days.
- * Anything unreadable or that looks edited is never auto-approved.
+ * Three outcomes:
+ *  - pass:   clearly paid to us (number digits or "Shazal" name), Rs 499-500, successful, has a transaction ID,
+ *            last 3 days, not used before. Seat is verified automatically.
+ *  - review: looks genuine but something is missing or odd (no transaction ID printed, status not shown,
+ *            name right but a different-looking account, receiver not shown). The buyer goes through like
+ *            before and you check it by hand. Real receipts vary too much to block these.
+ *  - block:  clearly wrong: not a receipt, looks edited, wrong amount, pending/failed, someone else got the
+ *            money, an old payment, or a screenshot/transaction already used. The buyer is asked to re-upload.
  */
 
 export type ReceiptRead = {
@@ -24,8 +24,9 @@ export type ReceiptRead = {
 };
 
 export type Verdict =
-  | { ok: true }
-  | { ok: false; kind: "wrong" | "unclear" | "duplicate"; reason: string; message: string };
+  | { result: "pass" }
+  | { result: "review"; reason: string }
+  | { result: "block"; kind: "wrong" | "unclear" | "duplicate"; reason: string; message: string };
 
 export type RuleConfig = {
   price: number;
@@ -82,65 +83,56 @@ export function checkReceipt(
   c: RuleConfig,
   ctx: { now: Date; txnUsed: boolean; imageUsed: boolean },
 ): Verdict {
-  const unclear = (reason: string): Verdict => ({
-    ok: false,
-    kind: "unclear",
-    reason,
-    message: "We couldn't read this screenshot clearly. Upload a clearer one showing the full \"successful\" screen, or send it to us on WhatsApp.",
-  });
+  const block = (kind: "wrong" | "unclear" | "duplicate", reason: string, message: string): Verdict => ({ result: "block", kind, reason, message });
+  const UNCLEAR =
+    "We couldn't read this as a payment screenshot. Upload a clear screenshot of the full \"successful\" screen, or send it to us on WhatsApp.";
 
-  if (!r.readable) return unclear("Not a readable payment screenshot");
-  if (r.looks_edited) return unclear(`Looks edited${r.notes ? `: ${r.notes}` : ""}`);
+  // Clearly wrong: block.
+  if (!r.readable) return block("unclear", "Not a payment screenshot", UNCLEAR);
+  if (r.looks_edited) return block("unclear", `Looks edited${r.notes ? `: ${r.notes}` : ""}`, UNCLEAR);
   if (ctx.imageUsed)
-    return { ok: false, kind: "duplicate", reason: "Same image already used for a seat", message: "This screenshot has already been used for a seat. Upload your own payment screenshot." };
+    return block("duplicate", "Same image already used for a seat", "This screenshot has already been used for a seat. Upload your own payment screenshot.");
   if (r.txn_id && ctx.txnUsed)
-    return { ok: false, kind: "duplicate", reason: `Transaction ID ${r.txn_id} already used`, message: "This payment has already been used for a seat. Upload your own payment screenshot." };
-
+    return block("duplicate", `Transaction ID ${r.txn_id} already used`, "This payment has already been used for a seat. Upload your own payment screenshot.");
   if (r.status === "failed" || r.status === "pending")
-    return { ok: false, kind: "wrong", reason: `Payment ${r.status}`, message: "This payment isn't complete yet. Upload the screenshot once it says successful." };
+    return block("wrong", `Payment ${r.status}`, "This payment isn't complete yet. Upload the screenshot once it says successful.");
+  if (r.amount != null && (r.amount < c.price || r.amount > c.price + 1))
+    return block(
+      "wrong",
+      `Amount Rs ${r.amount}`,
+      r.amount < c.price
+        ? `This screenshot shows Rs ${r.amount}. The seat is Rs ${c.price}. Send the rest and WhatsApp us both screenshots.`
+        : `This screenshot shows Rs ${r.amount}, not Rs ${c.price}. Upload the right screenshot, or WhatsApp us.`,
+    );
 
-  // Paid to us?
   const acct = c.accounts.map((a) => accountMatches(r.receiver_account, a));
   const name = nameMatches(r.receiver_name, c.names);
   const acctOk = acct.includes(true);
   const acctWrong = !acctOk && acct.includes(false);
-  if (acctWrong || (!acctOk && name === false))
-    return {
-      ok: false,
-      kind: "wrong",
-      reason: `Paid to someone else (read: ${r.receiver_name ?? "no name"}, ${r.receiver_account ?? "no number"})`,
-      message: "This payment didn't go to our account. Check the number above and upload the right screenshot.",
-    };
-  if (!acctOk && !name) return unclear("Can't see who received the money");
-
-  if (r.amount == null) return unclear("Can't read the amount");
-  if (r.amount < c.price || r.amount > c.price + 1)
-    return {
-      ok: false,
-      kind: "wrong",
-      reason: `Amount Rs ${r.amount}`,
-      message:
-        r.amount < c.price
-          ? `This screenshot shows Rs ${r.amount}. The seat is Rs ${c.price}. Send the rest and upload both screenshots, or WhatsApp us.`
-          : `This screenshot shows Rs ${r.amount}, not Rs ${c.price}. Upload the right screenshot, or WhatsApp us.`,
-    };
-
-  if (r.status !== "success") return unclear("Can't see that the payment was successful");
-  if (!r.txn_id) return unclear("Can't read the transaction ID");
+  // Someone else got the money: the name is clearly not ours, or a wrong number with no matching name.
+  if ((name === false && !acctOk) || (acctWrong && name !== true))
+    return block(
+      "wrong",
+      `Paid to someone else (read: ${r.receiver_name ?? "no name"}, ${r.receiver_account ?? "no number"})`,
+      "This payment didn't go to our account. Check the number above and upload the right screenshot.",
+    );
 
   if (r.date) {
     const t = Date.parse(r.date);
-    if (!Number.isNaN(t)) {
-      const ageDays = (ctx.now.getTime() - t) / 864e5;
-      if (ageDays > c.maxAgeDays)
-        return {
-          ok: false,
-          kind: "wrong",
-          reason: `Old payment (${r.date.slice(0, 10)})`,
-          message: "This payment is a few days old. Upload the screenshot of the payment you just made for this class.",
-        };
-      if (ageDays < -1) return unclear(`Date in the future (${r.date})`);
-    }
+    if (!Number.isNaN(t) && (ctx.now.getTime() - t) / 864e5 > c.maxAgeDays)
+      return block("wrong", `Old payment (${r.date.slice(0, 10)})`, "This payment is a few days old. Upload the screenshot of the payment you just made for this class.");
   }
-  return { ok: true };
+
+  // Looks genuine but not certain: let them through, flag for a check by hand.
+  const doubts: string[] = [];
+  if (r.amount == null) doubts.push("amount not readable");
+  if (!acctOk && !name) doubts.push("receiver not shown");
+  if (acctWrong) doubts.push(`name matches but account reads "${r.receiver_account}"`);
+  if (r.status !== "success") doubts.push("success not shown");
+  if (!r.txn_id) doubts.push("no transaction ID printed");
+  if (r.date) {
+    const t = Date.parse(r.date);
+    if (!Number.isNaN(t) && (ctx.now.getTime() - t) / 864e5 < -1) doubts.push(`date in the future (${r.date.slice(0, 10)})`);
+  } else doubts.push("no date shown");
+  return doubts.length ? { result: "review", reason: doubts.join("; ") } : { result: "pass" };
 }
