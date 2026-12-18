@@ -197,7 +197,7 @@ function HoldRow({ r }: { r: WebinarReg }) {
   const [pending, start] = useTransition();
   const first = r.name.split(" ")[0];
   const pay = WEBINAR_PAY[0];
-  // Main button: always the full reminder. "Short follow-up" appears once they've been reminded.
+  // The one reminder message, word for word. Name and "today"/"yesterday" fill in per lead.
   const msg = [
     `Hi ${first}! Team Sheikh Shazal here 👋`,
     `You started booking${startedWhen(r.created_at)} but didn't finish.`,
@@ -207,7 +207,6 @@ function HoldRow({ r }: { r: WebinarReg }) {
     `Send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and send the screenshot here.`,
     `I'll add you to the group right away.`,
   ].join("\n\n");
-  const nudge = `Hi ${first}, just checking 🙂 Seats for ${WEBINAR.dateShort} are filling up. Want me to keep yours?`;
   const wa = waSend(msg, r.whatsapp);
 
   async function set(next: "Contacted" | "Not a fit") {
@@ -244,18 +243,8 @@ function HoldRow({ r }: { r: WebinarReg }) {
           onClick={() => status !== "Contacted" && set("Contacted")}
           className="inline-flex min-h-10 items-center rounded-full bg-rose px-4 text-sm font-semibold text-white hover:bg-[#9c2650]"
         >
-          {status === "Contacted" ? `Send reminder again` : `Send reminder to ${first}`}
+          {`Send message to ${first}`}
         </a>
-        {status === "Contacted" && (
-          <a
-            href={waSend(nudge, r.whatsapp)}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex min-h-10 items-center rounded-full border border-rose/40 px-4 text-sm font-semibold text-rose"
-          >
-            Short follow-up
-          </a>
-        )}
         <button type="button" disabled={pending} onClick={() => set("Not a fit")} className="min-h-10 rounded-full border border-rose/20 px-4 text-sm text-navy/70">
           Remove
         </button>
