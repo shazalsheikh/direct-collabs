@@ -60,7 +60,7 @@ export default function WebinarPay() {
                     🔴 Live on Zoom · {WEBINAR.minutes} min
                   </p>
                   <p className="mt-1 text-[16px] leading-[21px] font-bold">
-                    Get brand owners to message you first
+                    Get brand owners to message you directly
                   </p>
                   <p className="mt-0.5 text-[14px] font-semibold text-rose">
                     With a budget. Not barter.
