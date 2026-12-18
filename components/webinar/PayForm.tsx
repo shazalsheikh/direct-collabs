@@ -6,7 +6,10 @@ import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { readAttribution } from "@/lib/attribution";
 
-type Errors = Partial<Record<"name" | "whatsapp" | "instagram" | "receipt" | "form", string>>;
+type Errors = Partial<Record<"name" | "whatsapp" | "city" | "instagram" | "receipt" | "form", string>>;
+
+/** Suggestions while typing the city. Any city can still be typed. */
+const CITIES = ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Hyderabad", "Sialkot", "Gujranwala", "Bahawalpur", "Sargodha", "Abbottabad", "Sukkur"];
 
 /** Shrinks a phone screenshot to a light JPEG before upload, so slow mobile data never fails the form. */
 async function compress(file: File): Promise<Blob> {
@@ -76,7 +79,8 @@ export function PayForm() {
     const errs: Errors = {};
     if (String(fd.get("name") ?? "").trim().length < 2) errs.name = "Your name, please.";
     if (!/^(\+?92|0)?3\d{9}$/.test(String(fd.get("whatsapp") ?? "").replace(/[\s-]/g, ""))) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
-    if (String(fd.get("instagram") ?? "").replace("@", "").trim().length < 2) errs.instagram = "Your Instagram handle.";
+    if (String(fd.get("city") ?? "").trim().length < 2) errs.city = "Your city, please.";
+    if (String(fd.get("instagram") ?? "").replace("@", "").trim().length < 2) errs.instagram = "Your Insta username, please.";
     if (!file) errs.receipt = "Upload your payment screenshot.";
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -190,8 +194,18 @@ export function PayForm() {
             {err("whatsapp")}
           </label>
           <label className="block">
-            <span className="text-[15px] font-semibold">Instagram handle</span>
-            <input name="instagram" autoCapitalize="none" autoCorrect="off" placeholder="@yourhandle" className={field} />
+            <span className="text-[15px] font-semibold">Your city</span>
+            <input name="city" list="pk-cities" autoComplete="address-level2" placeholder="Lahore" className={field} />
+            <datalist id="pk-cities">
+              {CITIES.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+            {err("city")}
+          </label>
+          <label className="block">
+            <span className="text-[15px] font-semibold">Your Insta username</span>
+            <input name="instagram" autoCapitalize="none" autoCorrect="off" placeholder="ayesha.creates" className={field} />
             {err("instagram")}
           </label>
           {/* Honeypot: hidden from people, bots fill it. */}

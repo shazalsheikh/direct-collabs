@@ -110,7 +110,7 @@ function Row({ r }: { r: WebinarReg }) {
             @{r.instagram}
           </a>
           <p className="mt-1 text-[13px] text-muted">
-            {r.followers ? `${r.followers} · ` : ""}+{r.whatsapp}
+            {r.utm?.city ? `📍 ${r.utm.city} · ` : ""}{r.followers ? `${r.followers} · ` : ""}+{r.whatsapp}
             {r.note ? ` · ${r.note}` : ""}
           </p>
           <p

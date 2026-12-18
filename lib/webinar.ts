@@ -27,6 +27,8 @@ export async function saveWebinarRegistration(r: {
   name: string;
   whatsapp: string;
   instagram: string;
+  /** Stored in utm.city: the applications table has no city column. */
+  city: string;
   receipt: { bytes: ArrayBuffer; type: string; ext: string };
   utm: Record<string, string>;
   fbp: string | null;
@@ -47,7 +49,7 @@ export async function saveWebinarRegistration(r: {
       followers: "", // column is NOT NULL; the webinar form no longer asks for followers
       rate: "Webinar ticket",
       paid_status: `Paid ${WEBINAR.price}`,
-      utm: { ...r.utm, kind: "webinar", webinar: WEBINAR.id, receipt: path, amount: String(WEBINAR.price) },
+      utm: { ...r.utm, city: r.city, kind: "webinar", webinar: WEBINAR.id, receipt: path, amount: String(WEBINAR.price) },
       fbp: r.fbp,
       fbc: r.fbc,
       fbclid: r.fbclid,

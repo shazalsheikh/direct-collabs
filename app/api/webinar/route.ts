@@ -36,8 +36,10 @@ export async function POST(req: Request) {
   if (name.length < 2) fields.name = "Your name, please.";
   const whatsapp = normalizePkPhone(str(form.get("whatsapp"), 30));
   if (!whatsapp) fields.whatsapp = "WhatsApp number like 03XX XXXXXXX.";
+  const city = str(form.get("city"), 60);
+  if (city.length < 2) fields.city = "Your city, please.";
   const instagram = cleanHandle(str(form.get("instagram"), 60));
-  if (instagram.length < 2) fields.instagram = "Your Instagram handle.";
+  if (instagram.length < 2) fields.instagram = "Your Insta username, please.";
   const file = form.get("receipt");
   if (!(file instanceof File) || file.size === 0) fields.receipt = "Upload your payment screenshot.";
   else if (!TYPES[file.type]) fields.receipt = "A photo (JPG, PNG) or PDF, please.";
@@ -59,6 +61,7 @@ export async function POST(req: Request) {
       name,
       whatsapp: whatsapp as string,
       instagram,
+      city,
       receipt: { bytes: await f.arrayBuffer(), type: f.type, ext: TYPES[f.type] },
       utm,
       fbp: short(attr.fbp),
