@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { WebinarReg } from "@/lib/webinar";
 import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
-import { SITE } from "@/lib/site.config";
 import { rs } from "@/lib/format";
 
 /**
@@ -26,6 +25,13 @@ function ago(iso: string) {
   if (m < 60) return `${m}m`;
   const h = Math.round(m / 60);
   return h < 48 ? `${h}h` : `${Math.round(h / 24)}d`;
+}
+
+/** " today" / " yesterday" (Pakistan calendar days) for the reminder text; nothing if older. */
+function startedWhen(iso: string) {
+  const day = (t: number) => new Date(t + 5 * 3600_000).toISOString().slice(0, 10);
+  const days = Math.round((Date.parse(day(Date.now())) - Date.parse(day(Date.parse(iso)))) / 86_400_000);
+  return days === 0 ? " today" : days === 1 ? " yesterday" : "";
 }
 
 export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
@@ -190,7 +196,19 @@ function HoldRow({ r }: { r: WebinarReg }) {
   const [pending, start] = useTransition();
   const first = r.name.split(" ")[0];
   const pay = WEBINAR_PAY[0];
-  const msg = `Hi ${first}! Your seat for the live Zoom class on ${WEBINAR.dateLabel} at ${WEBINAR.timeLabel} is on hold. To lock it, send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and upload the screenshot here: ${SITE.url}/webinar/pay\n\nAny problem paying? Just reply here.`;
+  // First tap: the full reminder. Once reminded, the button sends a short nudge instead.
+  const msg =
+    status === "Contacted"
+      ? `Hi ${first}, just checking 🙂 Seats for ${WEBINAR.dateShort} are filling up. Want me to keep yours?`
+      : [
+          `Hi ${first}! Team Sheikh Shazal here 👋`,
+          `You started booking${startedWhen(r.created_at)} but didn't finish.`,
+          `Imagine opening Instagram and a brand has messaged YOU:\n"Love your content! We want a paid collab. What's your rate?"`,
+          `No more DMing brands. No more "seen". No more barter.\nOn Sunday, I'll show you exactly how.`,
+          `📅 ${WEBINAR.dateShort} · 8:30 PM · Live on Zoom\n💰 ${rs(WEBINAR.price)} (normally ${rs(WEBINAR.regularPrice)})${WEBINAR.ticketRefund ? "\n🛡️ Not worth it? Full money back." : ""}`,
+          `Send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and send the screenshot here.`,
+          `I'll add you to the group right away.`,
+        ].join("\n\n");
   const wa = `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(msg)}`;
 
   async function set(next: "Contacted" | "Not a fit") {
