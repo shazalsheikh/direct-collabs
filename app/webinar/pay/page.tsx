@@ -5,13 +5,12 @@ import { PayForm } from "@/components/webinar/PayForm";
 import { ViewTracker } from "@/components/webinar/ViewTracker";
 import { WhatsAppFloat } from "@/components/lp/WhatsAppFloat";
 import { SeatsLeft } from "@/components/webinar/SeatsLeft";
-import { BONUS, COVER } from "@/components/webinar/content";
+import { COVER } from "@/components/webinar/content";
 import { asap, poppins } from "@/components/webinar/fonts";
 import {
   PayBack,
   PayProgress,
   PayStepProvider,
-  StepOnly,
 } from "@/components/webinar/PayStep";
 
 export const metadata: Metadata = {
@@ -123,38 +122,6 @@ export default function WebinarPay() {
               </p>
             </div>
           )}
-
-          {/* For anyone still deciding: on the payment step only, the details step stays short */}
-          <StepOnly step={2}>
-            <section className="mt-12">
-              <h2 className="text-center font-asap text-[26px] leading-[32px] font-extrabold">
-                What you get for{" "}
-                <span className="text-rose">{rs(WEBINAR.price)}</span>
-              </h2>
-              <ul className="mt-5 space-y-3">
-                {COVER.map((c) => (
-                  <li
-                    key={c}
-                    className="flex gap-3 text-[15px] leading-[22px] font-medium"
-                  >
-                    <span
-                      className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose text-[11px] text-white"
-                      aria-hidden="true"
-                    >
-                      ✓
-                    </span>
-                    {c}
-                  </li>
-                ))}
-                <li className="flex gap-3 rounded-xl bg-blush/60 p-3 text-[15px] leading-[22px] font-semibold">
-                  <span aria-hidden="true">🎁</span>
-                  <span>
-                    <span className="text-rose">Free bonus:</span> {BONUS}
-                  </span>
-                </li>
-              </ul>
-            </section>
-          </StepOnly>
         </main>
         <WhatsAppFloat low />
       </div>
