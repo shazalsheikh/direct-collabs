@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Application } from "@/lib/applications";
 import { APP_STATUSES, type AppStatus } from "@/lib/apply.config";
-import { SITE } from "@/lib/site.config";
+import { SITE, waSend } from "@/lib/site.config";
 
 function ago(iso: string) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -74,7 +74,7 @@ function AppRow({ a }: { a: Application }) {
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const first = a.name.split(" ")[0];
-  const wa = `https://wa.me/${a.whatsapp}?text=${encodeURIComponent(`Hi ${first}, this is ${SITE.owner.name} from ${SITE.name}. Thanks for applying. I had a look at @${a.instagram}.`)}`;
+  const wa = waSend(`Hi ${first}, this is ${SITE.owner.name} from ${SITE.name}. Thanks for applying. I had a look at @${a.instagram}.`, a.whatsapp);
 
   async function change(next: AppStatus) {
     const prev = status;

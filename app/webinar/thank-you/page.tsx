@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { WEBINAR } from "@/lib/webinar.config";
-import { whatsappLink } from "@/lib/site.config";
+import { waSend, whatsappLink } from "@/lib/site.config";
 import { PurchaseFire } from "@/components/webinar/PurchaseFire";
 import { asap, poppins } from "@/components/webinar/fonts";
 
@@ -21,9 +21,9 @@ export default function WebinarThankYou() {
   const join = WEBINAR.groupLink || wa;
   const day = WEBINAR.dateLabel.replace("Sunday, ", "");
   // Opens WhatsApp with the link ready to forward. No seat number: the count is kept private.
-  const share = `https://wa.me/?text=${encodeURIComponent(
+  const share = waSend(
     `I just booked this live class for creators: how to get brands to DM you for paid collabs. ${WEBINAR.dateShort}, ${WEBINAR.timeLabel}. Early-bird seats are limited. directcollabs.online`,
-  )}`;
+  );
 
   return (
     <div

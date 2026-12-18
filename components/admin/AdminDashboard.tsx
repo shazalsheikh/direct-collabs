@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { AdminSnapshot } from "@/lib/admin-data";
 import type { OrderCurrent } from "@/lib/orders";
 import { PLANS, FOUNDING } from "@/lib/offer.config";
-import { SITE } from "@/lib/site.config";
+import { SITE, waSend } from "@/lib/site.config";
 import { rs, num } from "@/lib/format";
 import { Chart } from "./Chart";
 import { Applications } from "./Applications";
@@ -153,7 +153,7 @@ function Row({ o, bucket }: { o: OrderCurrent; bucket: Bucket }) {
       : bucket === "review"
         ? `Hi ${first}, DirectCollabs. Order ${o.ref}: receipt clear nhi aayi. Easypaisa ya JazzCash app ka original receipt screenshot bhej dein, access turant unlock kr dete hn.`
         : `Hi ${first}, DirectCollabs. Payment verified, order ${o.ref}. Your course link: ${accessUrl}`;
-  const wa = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(waText)}` : "";
+  const wa = phone ? waSend(waText, phone) : "";
 
   function act(action: "approve" | "back_to_leads") {
     if (confirm !== action) {

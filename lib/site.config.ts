@@ -50,8 +50,17 @@ export const SITE = {
   },
 } as const;
 
-/** Build a wa.me link with a prefilled message. Returns "" when no number is set. */
+/**
+ * WhatsApp chat link with a prefilled message. Uses api.whatsapp.com/send, not wa.me:
+ * wa.me redirects and breaks emojis in the text (they arrive as "�").
+ * No number = WhatsApp asks who to send it to (used for "share with a friend").
+ */
+export function waSend(message: string, number?: string) {
+  return `https://api.whatsapp.com/send?${number ? `phone=${number}&` : ""}text=${encodeURIComponent(message)}`;
+}
+
+/** Prefilled chat with our own number. Returns "" when no number is set. */
 export function whatsappLink(message: string, number = SITE.whatsappNumber) {
   if (!number) return "";
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  return waSend(message, number);
 }

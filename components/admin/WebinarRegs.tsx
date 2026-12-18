@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { WebinarReg } from "@/lib/webinar";
 import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
+import { waSend } from "@/lib/site.config";
 
 /**
  * Paid webinar seats for the current webinar, newest first, in tabs: To verify / Verified / Rejected / All.
@@ -87,7 +88,7 @@ function Row({ r }: { r: WebinarReg }) {
   const [pending, start] = useTransition();
   const first = r.name.split(" ")[0];
   const confirmMsg = `Hi ${first}! ✅ Your seat for the live Zoom class on ${WEBINAR.dateLabel} at ${WEBINAR.timeLabel} is confirmed. I'll send the Zoom link here on the day.${WEBINAR.groupLink ? ` Join the group for reminders: ${WEBINAR.groupLink}` : ""} See you there!`;
-  const wa = `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(confirmMsg)}`;
+  const wa = waSend(confirmMsg, r.whatsapp);
 
   async function set(next: "Won" | "Not a fit" | "New") {
     const prev = status;
@@ -196,20 +197,18 @@ function HoldRow({ r }: { r: WebinarReg }) {
   const [pending, start] = useTransition();
   const first = r.name.split(" ")[0];
   const pay = WEBINAR_PAY[0];
-  // First tap: the full reminder. Once reminded, the button sends a short nudge instead.
-  const msg =
-    status === "Contacted"
-      ? `Hi ${first}, just checking 🙂 Seats for ${WEBINAR.dateShort} are filling up. Want me to keep yours?`
-      : [
-          `Hi ${first}! Team Sheikh Shazal here 👋`,
-          `You started booking${startedWhen(r.created_at)} but didn't finish.`,
-          `Imagine opening Instagram and a brand has messaged YOU:\n"Love your content! We want a paid collab. What's your rate?"`,
-          `No more DMing brands. No more "seen". No more barter.\nOn Sunday, I'll show you exactly how.`,
-          `📅 ${WEBINAR.dateShort} · 8:30 PM · Live on Zoom\n💰 ${rs(WEBINAR.price)} (normally ${rs(WEBINAR.regularPrice)})${WEBINAR.ticketRefund ? "\n🛡️ Not worth it? Full money back." : ""}`,
-          `Send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and send the screenshot here.`,
-          `I'll add you to the group right away.`,
-        ].join("\n\n");
-  const wa = `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(msg)}`;
+  // Main button: always the full reminder. "Short follow-up" appears once they've been reminded.
+  const msg = [
+    `Hi ${first}! Team Sheikh Shazal here 👋`,
+    `You started booking${startedWhen(r.created_at)} but didn't finish.`,
+    `Imagine opening Instagram and a brand has messaged YOU:\n"Love your content! We want a paid collab. What's your rate?"`,
+    `No more DMing brands. No more "seen". No more barter.\nOn Sunday, I'll show you exactly how.`,
+    `📅 ${WEBINAR.dateShort} · 8:30 PM · Live on Zoom\n💰 ${rs(WEBINAR.price)} (normally ${rs(WEBINAR.regularPrice)})${WEBINAR.ticketRefund ? "\n🛡️ Not worth it? Full money back." : ""}`,
+    `Send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and send the screenshot here.`,
+    `I'll add you to the group right away.`,
+  ].join("\n\n");
+  const nudge = `Hi ${first}, just checking 🙂 Seats for ${WEBINAR.dateShort} are filling up. Want me to keep yours?`;
+  const wa = waSend(msg, r.whatsapp);
 
   async function set(next: "Contacted" | "Not a fit") {
     const prev = status;
@@ -245,8 +244,18 @@ function HoldRow({ r }: { r: WebinarReg }) {
           onClick={() => status !== "Contacted" && set("Contacted")}
           className="inline-flex min-h-10 items-center rounded-full bg-rose px-4 text-sm font-semibold text-white hover:bg-[#9c2650]"
         >
-          {status === "Contacted" ? `WhatsApp ${first} again` : `Send reminder to ${first}`}
+          {status === "Contacted" ? `Send reminder again` : `Send reminder to ${first}`}
         </a>
+        {status === "Contacted" && (
+          <a
+            href={waSend(nudge, r.whatsapp)}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-10 items-center rounded-full border border-rose/40 px-4 text-sm font-semibold text-rose"
+          >
+            Short follow-up
+          </a>
+        )}
         <button type="button" disabled={pending} onClick={() => set("Not a fit")} className="min-h-10 rounded-full border border-rose/20 px-4 text-sm text-navy/70">
           Remove
         </button>
