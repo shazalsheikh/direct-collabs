@@ -70,7 +70,6 @@ export function PayStepProvider({ children }: { children: React.ReactNode }) {
   const go = (next: 1 | 2, w?: Who | null) => {
     if (w !== undefined) setWho(w);
     setStep(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
   return <Ctx.Provider value={{ who, step, go }}>{children}</Ctx.Provider>;
 }
@@ -86,17 +85,13 @@ export function StepOnly({
   return usePayStep().step === step ? <>{children}</> : null;
 }
 
-/** "← Back": on step 2 it returns to the details (to fix a typo); on step 1 it goes to the landing page. */
+/** "← Back" to the landing page. */
 export function PayBack() {
-  const { step, go } = usePayStep();
-  const cls =
-    "inline-flex min-h-11 items-center text-[14px] text-muted hover:text-navy";
-  return step === 2 ? (
-    <button type="button" onClick={() => go(1)} className={cls}>
-      ← Back
-    </button>
-  ) : (
-    <Link href="/" className={cls}>
+  return (
+    <Link
+      href="/"
+      className="inline-flex min-h-11 items-center text-[14px] text-muted hover:text-navy"
+    >
       ← Back
     </Link>
   );

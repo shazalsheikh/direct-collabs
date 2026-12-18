@@ -11,7 +11,6 @@ import {
   PayBack,
   PayProgress,
   PayStepProvider,
-  StepOnly,
 } from "@/components/webinar/PayStep";
 
 export const metadata: Metadata = {
@@ -82,28 +81,26 @@ export default function WebinarPay() {
                   </p>
                 </div>
               </div>
-              {/* Value list on the details step only; the payment step stays short. */}
-              <StepOnly step={1}>
-                <ul className="mt-3 space-y-1.5 border-t border-rose/15 pt-3 text-[13px] leading-[18px] font-medium">
-                  {[
-                    COVER[0],
-                    COVER[3],
-                    COVER[4],
-                    COVER[5],
-                    "Live Q&A. Ask me anything",
-                    ...(WEBINAR.ticketRefund
-                      ? ["Money back if it's not worth it"]
-                      : []),
-                  ].map((c) => (
-                    <li key={c} className="flex gap-2">
-                      <span className="font-bold text-rose" aria-hidden="true">
-                        ✓
-                      </span>
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              </StepOnly>
+
+              <ul className="mt-3 space-y-1.5 border-t border-rose/15 pt-3 text-[13px] leading-[18px] font-medium">
+                {[
+                  COVER[0],
+                  COVER[3],
+                  COVER[4],
+                  COVER[5],
+                  "Live Q&A. Ask me anything",
+                  ...(WEBINAR.ticketRefund
+                    ? ["Money back if it's not worth it"]
+                    : []),
+                ].map((c) => (
+                  <li key={c} className="flex gap-2">
+                    <span className="font-bold text-rose" aria-hidden="true">
+                      ✓
+                    </span>
+                    {c}
+                  </li>
+                ))}
+              </ul>
             </div>
             <SeatsLeft className="mt-2 text-center text-[13px] text-muted" />
           </div>

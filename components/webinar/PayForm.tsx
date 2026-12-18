@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
@@ -93,10 +93,16 @@ const field =
 const cta =
   "flex min-h-14 w-full items-center justify-center gap-2 rounded-[50px] bg-rose font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(184,50,95,0.65)] transition-[transform,opacity] hover:bg-[#9c2650] active:scale-[0.98] disabled:opacity-60";
 
+/** "Hold my seat" once the seat is held: navy instead of rose, still tappable to save changed details. */
+const held = cta
+  .replace("bg-rose", "bg-navy")
+  .replace("hover:bg-[#9c2650]", "hover:bg-navy/90");
+
 /**
- * The pay page form, in two steps:
- * 1. All details (name, WhatsApp, Insta), saved as a "hold" so you can follow up if they never pay.
- * 2. Send money + upload the screenshot. Nothing else to type after paying.
+ * The pay page form, one scrolling page:
+ * 1. Your details (name, WhatsApp, Insta) -> "Hold my seat" saves a hold so you can follow up if they never pay.
+ * 2. The payment section then appears below and the page scrolls to it: send money + upload the screenshot.
+ * The details stay visible above (and can be fixed and saved again).
  */
 export function PayForm() {
   const router = useRouter();
@@ -107,6 +113,16 @@ export function PayForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [already, setAlready] = useState(false);
+
+  // When the payment section appears (after "Hold my seat", or on coming back with saved details), scroll to it.
+  useEffect(() => {
+    if (step === 2)
+      requestAnimationFrame(() =>
+        document
+          .getElementById("pay-now")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+  }, [step, who]);
 
   /** Step 1: save the details as a hold, then show the payment step. A server hiccup never blocks them. */
   async function hold(e: React.FormEvent<HTMLFormElement>) {
@@ -189,8 +205,13 @@ export function PayForm() {
         const fields = (j.fields ?? {}) as Errors;
         setBusy(false);
         if (DETAIL_KEYS.some((k) => fields[k])) {
+          // A detail is wrong: take them up to the details box to fix it.
           setErrors(fields);
-          go(1);
+          requestAnimationFrame(() =>
+            document
+              .querySelector("[data-err]")
+              ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+          );
           return;
         }
         setErrors({
@@ -224,9 +245,10 @@ export function PayForm() {
       </p>
     ) : null;
 
-  if (step === 1)
-    return (
+  return (
+    <div className="space-y-8">
       <form
+        key={who ? "saved" : "new"}
         onSubmit={hold}
         noValidate
         className="rounded-[1.5rem] border-2 border-rose/25 bg-white p-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:p-6"
@@ -284,155 +306,166 @@ export function PayForm() {
             className="hidden"
             aria-hidden="true"
           />
-          <button type="submit" disabled={busy} className={cta}>
-            {busy ? "Saving…" : "Hold my seat →"}
-          </button>
-        </div>
-      </form>
-    );
-
-  return (
-    <div className="space-y-8">
-      {already && (
-        <p className="rounded-2xl bg-blush px-4 py-3 text-[14px] font-medium">
-          You&apos;ve already sent us a screenshot with this number. Check
-          WhatsApp for your confirmation, or upload again below if you paid
-          again.
-        </p>
-      )}
-      <section>
-        <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose font-poppins text-[15px] text-white">
-            1
-          </span>
-          Send {rs(WEBINAR.price)} to any account
-        </p>
-        <div className="mt-4 space-y-3">
-          {WEBINAR_PAY.map((a) => (
-            <CopyRow
-              key={a.number}
-              label={a.method}
-              title={a.title}
-              value={a.number}
-              display={a.display}
-            />
-          ))}
-        </div>
-        <p className="mt-3 text-[14px] text-muted">
-          Take a screenshot of the payment. You&apos;ll upload it below.
-        </p>
-      </section>
-
-      <form onSubmit={submit} noValidate>
-        <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose font-poppins text-[15px] text-white">
-            2
-          </span>
-          Upload it and lock your seat
-        </p>
-
-        <div className="mt-4 space-y-4 rounded-[1.5rem] border-2 border-rose/25 bg-white p-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:p-6">
-          <p className="text-[13px] leading-snug text-muted">
-            We confirm your seat after matching your screenshot.
-          </p>
-          <label className="block">
-            <span className="text-[15px] font-semibold">
-              Payment screenshot
-            </span>
-            <input
-              ref={fileRef}
-              type="file"
-              name="_file"
-              accept="image/*,application/pdf"
-              className="sr-only"
-              onChange={(e) => pick(e.target.files?.[0] ?? null)}
-            />
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className={`mt-1.5 flex min-h-28 w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-4 text-[15px] font-semibold ${
-                file
-                  ? "border-rose bg-white"
-                  : "border-rose/50 bg-blush/30 text-rose"
-              }`}
-            >
-              {preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={preview}
-                  alt="Your payment screenshot"
-                  className="h-24 w-auto rounded-lg object-contain"
-                />
-              ) : file ? (
-                <span>📄 {file.name}</span>
-              ) : (
-                <span>📸 Tap to upload screenshot</span>
-              )}
-              {file && <span className="text-[14px] text-muted">Change</span>}
-            </button>
-            {err("receipt")}
-            {errors.receipt?.includes("WhatsApp") &&
-              whatsappLink(
-                "Hi, here is my payment screenshot for the class.",
-              ) && (
-                <a
-                  href={whatsappLink(
-                    "Hi, here is my payment screenshot for the class.",
-                  )}
-                  target="_blank"
-                  rel="noopener"
-                  className="mt-1 inline-block text-[14px] font-bold text-rose underline underline-offset-2"
-                >
-                  Send it on WhatsApp →
-                </a>
-              )}
-          </label>
-          {/* Honeypot: hidden from people, bots fill it. */}
-          <input
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            className="hidden"
-            aria-hidden="true"
-          />
-
-          {errors.form && (
-            <p
-              data-err
-              className="rounded-xl bg-blush px-4 py-3 text-[14px] font-semibold text-rose"
-            >
-              {errors.form}
-            </p>
-          )}
-          <p className="space-y-0.5 text-center text-[13px] font-medium text-navy/75">
-            <span className="block">
-              🔥 Limited seats. Creators are booking now.
-            </span>
-            {WEBINAR.ticketRefund && (
-              <span className="block">
-                🛡️ Money back if it&apos;s not worth it
-              </span>
-            )}
-          </p>
-          {/* Two lines: the action, then what happens next (step 3 of 3). */}
           <button
             type="submit"
             disabled={busy}
-            className={`${cta} flex-col gap-0 py-2.5`}
+            className={step === 2 ? held : cta}
           >
-            {busy ? (
-              "Checking your payment…"
-            ) : (
-              <>
-                <span>I&apos;ve paid. Lock my seat →</span>
-                <span className="text-[12px] font-semibold tracking-[0.5px] text-white/80">
-                  &amp; join the WhatsApp group
-                </span>
-              </>
-            )}
+            {busy && step === 1
+              ? "Saving…"
+              : step === 2
+                ? "✓ Seat held"
+                : "Hold my seat →"}
           </button>
         </div>
       </form>
+
+      {step === 2 && (
+        <div id="pay-now" className="scroll-mt-4 space-y-8">
+          {already && (
+            <p className="rounded-2xl bg-blush px-4 py-3 text-[14px] font-medium">
+              You&apos;ve already sent us a screenshot with this number. Check
+              WhatsApp for your confirmation, or upload again below if you paid
+              again.
+            </p>
+          )}
+          <section>
+            <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose font-poppins text-[15px] text-white">
+                1
+              </span>
+              Send {rs(WEBINAR.price)} to any account
+            </p>
+            <div className="mt-4 space-y-3">
+              {WEBINAR_PAY.map((a) => (
+                <CopyRow
+                  key={a.number}
+                  label={a.method}
+                  title={a.title}
+                  value={a.number}
+                  display={a.display}
+                />
+              ))}
+            </div>
+            <p className="mt-3 text-[14px] text-muted">
+              Take a screenshot of the payment. You&apos;ll upload it below.
+            </p>
+          </section>
+
+          <form onSubmit={submit} noValidate>
+            <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose font-poppins text-[15px] text-white">
+                2
+              </span>
+              Upload it and lock your seat
+            </p>
+
+            <div className="mt-4 space-y-4 rounded-[1.5rem] border-2 border-rose/25 bg-white p-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:p-6">
+              <p className="text-[13px] leading-snug text-muted">
+                We confirm your seat after matching your screenshot.
+              </p>
+              <label className="block">
+                <span className="text-[15px] font-semibold">
+                  Payment screenshot
+                </span>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  name="_file"
+                  accept="image/*,application/pdf"
+                  className="sr-only"
+                  onChange={(e) => pick(e.target.files?.[0] ?? null)}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className={`mt-1.5 flex min-h-28 w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-4 text-[15px] font-semibold ${
+                    file
+                      ? "border-rose bg-white"
+                      : "border-rose/50 bg-blush/30 text-rose"
+                  }`}
+                >
+                  {preview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={preview}
+                      alt="Your payment screenshot"
+                      className="h-24 w-auto rounded-lg object-contain"
+                    />
+                  ) : file ? (
+                    <span>📄 {file.name}</span>
+                  ) : (
+                    <span>📸 Tap to upload screenshot</span>
+                  )}
+                  {file && (
+                    <span className="text-[14px] text-muted">Change</span>
+                  )}
+                </button>
+                {err("receipt")}
+                {errors.receipt?.includes("WhatsApp") &&
+                  whatsappLink(
+                    "Hi, here is my payment screenshot for the class.",
+                  ) && (
+                    <a
+                      href={whatsappLink(
+                        "Hi, here is my payment screenshot for the class.",
+                      )}
+                      target="_blank"
+                      rel="noopener"
+                      className="mt-1 inline-block text-[14px] font-bold text-rose underline underline-offset-2"
+                    >
+                      Send it on WhatsApp →
+                    </a>
+                  )}
+              </label>
+              {/* Honeypot: hidden from people, bots fill it. */}
+              <input
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                className="hidden"
+                aria-hidden="true"
+              />
+
+              {errors.form && (
+                <p
+                  data-err
+                  className="rounded-xl bg-blush px-4 py-3 text-[14px] font-semibold text-rose"
+                >
+                  {errors.form}
+                </p>
+              )}
+              <p className="space-y-0.5 text-center text-[13px] font-medium text-navy/75">
+                <span className="block">
+                  🔥 Limited seats. Creators are booking now.
+                </span>
+                {WEBINAR.ticketRefund && (
+                  <span className="block">
+                    🛡️ Money back if it&apos;s not worth it
+                  </span>
+                )}
+              </p>
+              {/* Two lines: the action, then what happens next (step 3 of 3). */}
+              <button
+                type="submit"
+                disabled={busy}
+                className={`${cta} flex-col gap-0 py-2.5`}
+              >
+                {busy ? (
+                  "Checking your payment…"
+                ) : (
+                  <>
+                    <span>I&apos;ve paid. Lock my seat →</span>
+                    <span className="text-[12px] font-semibold tracking-[0.5px] text-white/80">
+                      &amp; join the WhatsApp group
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
