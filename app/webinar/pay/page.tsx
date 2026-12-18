@@ -4,6 +4,7 @@ import { rs } from "@/lib/format";
 import { PayForm } from "@/components/webinar/PayForm";
 import { ViewTracker } from "@/components/webinar/ViewTracker";
 import { WhatsAppFloat } from "@/components/lp/WhatsAppFloat";
+import { WebinarFooter } from "@/components/webinar/WebinarFooter";
 import { SeatsLeft } from "@/components/webinar/SeatsLeft";
 import { COVER } from "@/components/webinar/content";
 import { asap, poppins } from "@/components/webinar/fonts";
@@ -25,7 +26,7 @@ export default function WebinarPay() {
   return (
     <PayStepProvider>
       <div
-        className={`lp ${asap.variable} ${poppins.variable} min-h-screen bg-white pb-24 font-poppins text-navy`}
+        className={`lp ${asap.variable} ${poppins.variable} min-h-screen bg-white font-poppins text-navy`}
       >
         <ViewTracker event="InitiateCheckout" />
 
@@ -99,9 +100,10 @@ export default function WebinarPay() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-[585px] px-5 pt-4">
+        <main className="mx-auto max-w-[585px] px-5 pt-4 pb-16">
           <PayForm />
         </main>
+        <WebinarFooter className="pb-28" />
         <WhatsAppFloat low />
       </div>
     </PayStepProvider>
