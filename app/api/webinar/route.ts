@@ -18,7 +18,9 @@ const str = (v: FormDataEntryValue | null, max: number) => (typeof v === "string
 const RULES: RuleConfig = {
   price: WEBINAR.price,
   names: ["shazal"],
-  accounts: WEBINAR_PAY.map((p) => p.number.replace(/\D/g, "")),
+  // The numbers on the pay page, plus the Easypaisa account behind 0300 0132773: Easypaisa receipts
+  // show it as "easypaisa Bank-8086" (confirmed against the Easypaisa statement, 18 Dec 2026).
+  accounts: [...WEBINAR_PAY.map((p) => p.number.replace(/\D/g, "")), "8086"],
   maxAgeDays: 3,
 };
 

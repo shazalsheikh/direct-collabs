@@ -128,6 +128,7 @@ export function checkReceipt(
   if (r.amount == null) doubts.push("amount not readable");
   if (!acctOk && !name) doubts.push("receiver not shown");
   if (acctWrong) doubts.push(`name matches but account reads "${r.receiver_account}"`);
+  if (acctOk && name === false) doubts.push(`number matches but name reads "${r.receiver_name}"`);
   if (r.status !== "success") doubts.push("success not shown");
   if (!r.txn_id) doubts.push("no transaction ID printed");
   if (r.date) {
