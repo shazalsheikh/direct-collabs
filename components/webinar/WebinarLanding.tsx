@@ -125,7 +125,7 @@ const LIES: [string, string][] = [
 
 const STEPS: [string, string][] = [
   ["Brands see you", "Your page gets in front of brand owners who need content right now."],
-  ["Brands DM you", "They message you first, with their product and their budget."],
+  ["Brands DM you", "They message you directly, with their product and their budget."],
   ["You set the price", "You quote your rate. You say yes or no. You keep 100%."],
 ];
 
@@ -174,7 +174,7 @@ export function WebinarLanding() {
             Stop begging brands. <span className="text-rose">Make them DM you.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-[480px] text-[18px] leading-[27px] font-medium text-navy/80">
-            In 60 minutes, I&apos;ll show you how to get brand owners to message you first. With a budget. Not barter.
+            In 60 minutes, I&apos;ll show you how to get brand owners to message you directly. With a budget. Not barter.
           </p>
 
           <ul className="mx-auto mt-6 flex max-w-[480px] flex-wrap justify-center gap-2 text-[13px] font-bold tracking-[0.5px] uppercase">
