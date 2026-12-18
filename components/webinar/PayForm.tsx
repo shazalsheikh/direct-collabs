@@ -93,11 +93,6 @@ const field =
 const cta =
   "flex min-h-14 w-full items-center justify-center gap-2 rounded-[50px] bg-rose font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(184,50,95,0.65)] transition-[transform,opacity] hover:bg-[#9c2650] active:scale-[0.98] disabled:opacity-60";
 
-/** "Hold my seat" once the details are saved: navy instead of rose, still tappable to save changed details. */
-const held = cta
-  .replace("bg-rose", "bg-navy")
-  .replace("hover:bg-[#9c2650]", "hover:bg-navy/90");
-
 /**
  * The pay page form, one scrolling page:
  * 1. Your details (name, WhatsApp, Insta) -> "Hold my seat" saves a hold so you can follow up if they never pay.
@@ -114,7 +109,7 @@ export function PayForm() {
   const [busy, setBusy] = useState(false);
   const [already, setAlready] = useState(false);
 
-  // When the payment section appears (after "Hold my seat", or on coming back with saved details), scroll to it.
+  // The payment section appears only after "Hold my seat" (never on its own); scroll down to it.
   useEffect(() => {
     if (step === 2)
       requestAnimationFrame(() =>
@@ -306,17 +301,15 @@ export function PayForm() {
             className="hidden"
             aria-hidden="true"
           />
-          <button
-            type="submit"
-            disabled={busy}
-            className={step === 2 ? held : cta}
-          >
-            {busy && step === 1
-              ? "Saving…"
-              : step === 2
-                ? "✓ Details saved"
-                : "Hold my seat →"}
+          <button type="submit" disabled={busy} className={cta}>
+            {busy ? "Saving…" : "Hold my seat →"}
           </button>
+          {/* Before the tap: say what comes next, so the page doesn't seem to end here. */}
+          {step === 1 && (
+            <p className="text-center text-[13px] text-muted">
+              Next: where to send {rs(WEBINAR.price)} ↓
+            </p>
+          )}
         </div>
       </form>
 

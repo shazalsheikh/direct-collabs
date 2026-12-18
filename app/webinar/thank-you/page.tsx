@@ -3,7 +3,6 @@ import { WEBINAR } from "@/lib/webinar.config";
 import { whatsappLink } from "@/lib/site.config";
 import { PurchaseFire } from "@/components/webinar/PurchaseFire";
 import { asap, poppins } from "@/components/webinar/fonts";
-import { PayProgress } from "@/components/webinar/PayStep";
 
 export const metadata: Metadata = {
   title: "You're in",
@@ -31,9 +30,6 @@ export default function WebinarThankYou() {
       className={`lp ${asap.variable} ${poppins.variable} flex min-h-svh flex-col justify-center bg-[radial-gradient(120%_60%_at_50%_0%,#f7c3d4_0%,#fde8ef_40%,#ffffff_75%)] font-poppins text-navy`}
     >
       <main className="mx-auto w-full max-w-[480px] px-5 py-6 text-center">
-        <div className="mx-auto mb-5 max-w-[300px]">
-          <PayProgress step={3} />
-        </div>
         <h1 className="font-asap text-[24px] leading-[30px] font-extrabold uppercase italic sm:text-[32px] sm:leading-[40px]">
           🎉 You&apos;re in. Your seat for{" "}
           <span className="text-rose">{day}</span> is booked.

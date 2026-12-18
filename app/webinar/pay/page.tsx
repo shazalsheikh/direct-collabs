@@ -7,11 +7,7 @@ import { WhatsAppFloat } from "@/components/lp/WhatsAppFloat";
 import { SeatsLeft } from "@/components/webinar/SeatsLeft";
 import { COVER } from "@/components/webinar/content";
 import { asap, poppins } from "@/components/webinar/fonts";
-import {
-  PayBack,
-  PayProgress,
-  PayStepProvider,
-} from "@/components/webinar/PayStep";
+import { PayBack, PayStepProvider } from "@/components/webinar/PayStep";
 
 export const metadata: Metadata = {
   title: "Lock your seat",
@@ -35,11 +31,8 @@ export default function WebinarPay() {
 
         <header className="bg-[radial-gradient(110%_70%_at_50%_0%,#f7c3d4_0%,#fde8ef_42%,#ffffff_78%)] pb-8">
           <div className="mx-auto max-w-[585px] px-5">
-            <div className="flex items-start justify-between gap-4 pt-3">
+            <div className="pt-3">
               <PayBack />
-              <div className="w-[62%] pt-3">
-                <PayProgress />
-              </div>
             </div>
 
             <h1 className="mt-7 text-center font-asap text-[34px] leading-[38px] font-extrabold uppercase sm:text-[46px] sm:leading-[52px]">

@@ -7,7 +7,7 @@ import { WEBINAR } from "@/lib/webinar.config";
 /**
  * Shared state for /webinar/pay: which step the buyer is on.
  * Step 1 = details (saved as a hold), step 2 = send money + upload. Step 3 is the thank-you page.
- * Details are remembered on this phone, so coming back from the bank app lands straight on step 2.
+ * Details are remembered on this phone, so coming back from the bank app the form is already filled in.
  */
 export type Who = {
   name: string;
@@ -59,13 +59,10 @@ export function PayStepProvider({ children }: { children: React.ReactNode }) {
   const [who, setWho] = useState<Who | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
   // Read after hydration: the page is static, so the server can't know what's saved on this phone.
+  // Saved details fill the form in; the payment section still opens only on "Hold my seat".
   useEffect(() => {
     const h = readHold();
-    if (h)
-      queueMicrotask(() => {
-        setWho(h);
-        setStep(2);
-      });
+    if (h) queueMicrotask(() => setWho(h));
   }, []);
   const go = (next: 1 | 2, w?: Who | null) => {
     if (w !== undefined) setWho(w);
@@ -94,28 +91,5 @@ export function PayBack() {
     >
       ← Back
     </Link>
-  );
-}
-
-const STEPS = ["Your details", "Pay", "Join group"];
-
-/** "Step 2 of 3" with a 3-part bar. On the pay page the step follows the form; pass `step` elsewhere. */
-export function PayProgress({ step }: { step?: 1 | 2 | 3 }) {
-  const ctx = usePayStep();
-  const n = step ?? ctx.step;
-  return (
-    <div className="min-w-0">
-      <p className="text-right text-[12px] font-bold tracking-[1.2px] text-rose uppercase">
-        Step {n} of 3 · {STEPS[n - 1]}
-      </p>
-      <div className="mt-2 grid grid-cols-3 gap-1.5" aria-hidden="true">
-        {STEPS.map((s, i) => (
-          <div
-            key={s}
-            className={`h-1.5 rounded-full ${i < n ? "bg-rose" : "bg-rose/15"}`}
-          />
-        ))}
-      </div>
-    </div>
   );
 }
