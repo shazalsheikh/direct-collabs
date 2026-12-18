@@ -3,8 +3,12 @@ import { WEBINAR } from "@/lib/webinar.config";
 import { whatsappLink } from "@/lib/site.config";
 import { PurchaseFire } from "@/components/webinar/PurchaseFire";
 import { asap, poppins } from "@/components/webinar/fonts";
+import { PayProgress } from "@/components/webinar/PayStep";
 
-export const metadata: Metadata = { title: "You're in", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "You're in",
+  robots: { index: false, follow: false },
+};
 
 /**
  * Step 3: confirmation, built to fit one phone screen with no scrolling:
@@ -12,7 +16,9 @@ export const metadata: Metadata = { title: "You're in", robots: { index: false, 
  * PurchaseFire sends the browser Purchase (same event_id as the server one).
  */
 export default function WebinarThankYou() {
-  const wa = whatsappLink(`Hi! I just paid for the ${WEBINAR.dateShort} live class and uploaded my screenshot.`);
+  const wa = whatsappLink(
+    `Hi! I just paid for the ${WEBINAR.dateShort} live class and uploaded my screenshot.`,
+  );
   const join = WEBINAR.groupLink || wa;
   const day = WEBINAR.dateLabel.replace("Sunday, ", "");
   // Opens WhatsApp with the link ready to forward. Early-bird seats are real, so the message says so.
@@ -25,10 +31,16 @@ export default function WebinarThankYou() {
       className={`lp ${asap.variable} ${poppins.variable} flex min-h-svh flex-col justify-center bg-[radial-gradient(120%_60%_at_50%_0%,#f7c3d4_0%,#fde8ef_40%,#ffffff_75%)] font-poppins text-navy`}
     >
       <main className="mx-auto w-full max-w-[480px] px-5 py-6 text-center">
+        <div className="mx-auto mb-5 max-w-[300px]">
+          <PayProgress step={3} />
+        </div>
         <h1 className="font-asap text-[24px] leading-[30px] font-extrabold uppercase italic sm:text-[32px] sm:leading-[40px]">
-          🎉 You&apos;re in. Your seat for <span className="text-rose">{day}</span> is booked.
+          🎉 You&apos;re in. Your seat for{" "}
+          <span className="text-rose">{day}</span> is booked.
         </h1>
-        <p className="mt-2 text-[14px] leading-[21px] text-navy/70">We check your payment and confirm on WhatsApp within a few hours.</p>
+        <p className="mt-2 text-[14px] leading-[21px] text-navy/70">
+          We check your payment and confirm on WhatsApp within a few hours.
+        </p>
         <PurchaseFire />
 
         <h2 className="mt-6 font-asap text-[20px] font-bold tracking-[1.5px] uppercase">
@@ -49,7 +61,9 @@ export default function WebinarThankYou() {
         <h2 className="mt-6 font-asap text-[20px] font-bold tracking-[1.5px] uppercase">
           Join the <span className="text-[#1faa53]">WhatsApp</span> group
         </h2>
-        <p className="mt-1 text-[14px] leading-[21px] text-navy/70">The Zoom link and reminders go out here first.</p>
+        <p className="mt-1 text-[14px] leading-[21px] text-navy/70">
+          The Zoom link and reminders go out here first.
+        </p>
         {join && (
           <a
             href={join}
@@ -57,16 +71,29 @@ export default function WebinarThankYou() {
             rel="noopener"
             className="mt-3 inline-flex w-full max-w-[335px] items-center justify-center rounded-[50px] bg-[#1faa53] px-6 py-4 font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(31,170,83,0.7)] active:scale-[0.98]"
           >
-            {WEBINAR.groupLink ? "Join the WhatsApp group" : "Message us on WhatsApp"}
+            {WEBINAR.groupLink
+              ? "Join the WhatsApp group"
+              : "Message us on WhatsApp"}
           </a>
         )}
 
         <p className="mt-7 font-asap text-[19px] leading-[25px] font-bold uppercase">
-          Most creators who saw the ad <span className="text-rose">never</span> made it here.
+          Most creators who saw the ad <span className="text-rose">never</span>{" "}
+          made it here.
         </p>
-        <p className="mt-1 font-asap text-[24px] font-extrabold text-rose uppercase">You did.</p>
-        <p className="mt-3 text-[14px] font-semibold">✨ See you {WEBINAR.dateShort}, {WEBINAR.timeLabel.replace(" (PKT)", "")} ✨</p>
-        <a href={share} target="_blank" rel="noopener" className="mt-3 inline-flex min-h-10 items-center text-[13px] font-semibold text-rose underline underline-offset-4">
+        <p className="mt-1 font-asap text-[24px] font-extrabold text-rose uppercase">
+          You did.
+        </p>
+        <p className="mt-3 text-[14px] font-semibold">
+          ✨ See you {WEBINAR.dateShort},{" "}
+          {WEBINAR.timeLabel.replace(" (PKT)", "")} ✨
+        </p>
+        <a
+          href={share}
+          target="_blank"
+          rel="noopener"
+          className="mt-3 inline-flex min-h-10 items-center text-[13px] font-semibold text-rose underline underline-offset-4"
+        >
           Know a creator who needs this? Send it to her →
         </a>
       </main>

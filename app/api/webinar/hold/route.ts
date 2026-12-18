@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { saveWebinarHold } from "@/lib/webinar";
 import { DbUnavailable } from "@/lib/orders";
-import { normalizePkPhone } from "@/lib/format";
+import { normalizePkPhone, cleanHandle } from "@/lib/format";
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 /**
- * POST /api/webinar/hold  { name, whatsapp, attribution, website }
+ * POST /api/webinar/hold  { name, whatsapp, city, instagram, attribution, website }
  * Step 1 of the pay page: saves name + WhatsApp before the buyer leaves to pay, so you can follow up
  * if they never upload. Takes no seat. Returns { ok, already } (already = they've uploaded before).
  */
@@ -20,6 +20,9 @@ export async function POST(req: Request) {
   if (name.length < 2) fields.name = "Your name, please.";
   const whatsapp = normalizePkPhone(str(body.whatsapp, 30));
   if (!whatsapp) fields.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
+  // City and Insta are asked on step 1 too; optional here so a page opened before this change still works.
+  const city = str(body.city, 60);
+  const instagram = cleanHandle(str(body.instagram, 60));
   if (Object.keys(fields).length) return NextResponse.json({ error: "invalid", fields }, { status: 400 });
 
   const attr = (body.attribution && typeof body.attribution === "object" ? body.attribution : {}) as {
@@ -33,7 +36,7 @@ export async function POST(req: Request) {
   const short = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 500) : null);
 
   try {
-    const { already } = await saveWebinarHold({ name, whatsapp: whatsapp as string, utm, fbp: short(attr.fbp), fbc: short(attr.fbc), fbclid: short(attr.fbclid) });
+    const { already } = await saveWebinarHold({ name, whatsapp: whatsapp as string, city, instagram, utm, fbp: short(attr.fbp), fbc: short(attr.fbc), fbclid: short(attr.fbclid) });
     return NextResponse.json({ ok: true, already });
   } catch (err) {
     if (err instanceof DbUnavailable) return NextResponse.json({ error: "db_unavailable" }, { status: 503 });

@@ -11,7 +11,7 @@ import { rs } from "@/lib/format";
  * Every instance on a page shares one request.
  */
 let pending: Promise<number | null> | null = null;
-export function seatsLeft() {
+function seatsLeft() {
   pending ??= fetch("/api/webinar/seats")
     .then((r) => r.json())
     .then((j) => (typeof j.left === "number" ? j.left : null))
@@ -45,12 +45,3 @@ export function SeatsLeft({ className = "", strike = false }: { className?: stri
   );
 }
 
-/** "12 creators already booked" once at least 10 have, else nothing (a small number reads as "nobody bought"). */
-export function BookedCount({ className = "" }: { className?: string }) {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    seatsLeft().then(setLeft);
-  }, []);
-  const booked = left === null ? 0 : WEBINAR.earlyBirdSeats - left;
-  return booked >= 10 ? <span className={className}>✅ {booked} creators already booked</span> : null;
-}

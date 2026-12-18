@@ -83,6 +83,8 @@ export async function saveWebinarRegistration(r: {
 export async function saveWebinarHold(h: {
   name: string;
   whatsapp: string;
+  city: string;
+  instagram: string;
   utm: Record<string, string>;
   fbp: string | null;
   fbc: string | null;
@@ -103,7 +105,10 @@ export async function saveWebinarHold(h: {
   // Already uploaded a screenshot: nothing to hold.
   if (row && row.utm?.stage !== "hold") return { id: row.id, already: true };
   if (row) {
-    const { error } = await client.from("applications").update({ name: h.name, updated_at: new Date().toISOString() }).eq("id", row.id);
+    const { error } = await client
+      .from("applications")
+      .update({ name: h.name, instagram: h.instagram, utm: { ...row.utm, city: h.city }, updated_at: new Date().toISOString() })
+      .eq("id", row.id);
     if (error) throw new Error(error.message);
     return { id: row.id, already: false };
   }
@@ -112,11 +117,11 @@ export async function saveWebinarHold(h: {
     .insert({
       name: h.name,
       whatsapp: h.whatsapp,
-      instagram: "",
+      instagram: h.instagram,
       followers: "",
       rate: "Webinar ticket",
       paid_status: "Not paid yet",
-      utm: { ...h.utm, kind: "webinar", webinar: WEBINAR.id, stage: "hold" },
+      utm: { ...h.utm, city: h.city, kind: "webinar", webinar: WEBINAR.id, stage: "hold" },
       fbp: h.fbp,
       fbc: h.fbc,
       fbclid: h.fbclid,
