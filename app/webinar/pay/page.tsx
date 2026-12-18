@@ -52,26 +52,55 @@ export default function WebinarPay() {
               Done in 2 minutes.
             </p>
 
-            {/* What she's buying, in one card */}
-            <div className="mt-6 flex items-center justify-between gap-4 rounded-3xl border-2 border-rose/30 bg-white px-5 py-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)]">
-              <div className="min-w-0">
-                <p className="text-[12px] font-bold tracking-[1.2px] text-rose uppercase">
-                  🔴 Live class
-                </p>
-                <p className="mt-0.5 text-[15px] leading-[20px] font-bold">
-                  Get brands to DM you
-                </p>
-                <p className="text-[13px] text-muted">
-                  {WEBINAR.dateShort} ·{" "}
-                  {WEBINAR.timeLabel.replace(" (PKT)", "")}
-                </p>
+            {/* What she's buying: the promise, when, the price with its reason, then the value stack (approved COVER lines). */}
+            <div className="mt-6 rounded-3xl border-2 border-rose/30 bg-white px-5 py-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)]">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-[12px] font-bold tracking-[1.2px] text-rose uppercase">
+                    🔴 Live on Zoom · {WEBINAR.minutes} min
+                  </p>
+                  <p className="mt-1 text-[16px] leading-[21px] font-bold">
+                    Get brand owners to message you first
+                  </p>
+                  <p className="mt-0.5 text-[14px] font-semibold text-rose">
+                    With a budget. Not barter.
+                  </p>
+                  <p className="mt-1 text-[13px] text-muted">
+                    {WEBINAR.dateShort} ·{" "}
+                    {WEBINAR.timeLabel.replace(" (PKT)", "")}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="font-asap text-[28px] leading-none font-extrabold">
+                    {rs(WEBINAR.price)}
+                  </p>
+                  <s className="mt-1 block font-asap text-[15px] font-bold text-muted">
+                    {rs(WEBINAR.regularPrice)}
+                  </s>
+                  <p className="mt-1 text-[10px] font-bold tracking-[1px] text-rose uppercase">
+                    Early-bird
+                  </p>
+                </div>
               </div>
-              <p className="shrink-0 text-right font-asap text-[28px] leading-none font-extrabold">
-                {rs(WEBINAR.price)}
-                <s className="mt-1 block text-[15px] font-bold text-muted">
-                  {rs(WEBINAR.regularPrice)}
-                </s>
-              </p>
+              <ul className="mt-3 space-y-1.5 border-t border-rose/15 pt-3 text-[13px] leading-[18px] font-medium">
+                {[
+                  COVER[0],
+                  COVER[3],
+                  COVER[4],
+                  COVER[5],
+                  "Live Q&A. Ask me anything",
+                  ...(WEBINAR.ticketRefund
+                    ? ["Money back if it's not worth it"]
+                    : []),
+                ].map((c) => (
+                  <li key={c} className="flex gap-2">
+                    <span className="font-bold text-rose" aria-hidden="true">
+                      ✓
+                    </span>
+                    {c}
+                  </li>
+                ))}
+              </ul>
             </div>
             <SeatsLeft className="mt-2 text-center text-[13px] text-muted" />
           </div>
