@@ -1,32 +1,12 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 
 /**
- * Real early-bird scarcity from /api/webinar/seats. With few sales, "48 of 50 left" reads as
- * "nobody bought", so below 10 seats taken it shows the rule instead of the number.
+ * Early-bird line under the price. Deliberately shows no seat count: a small number reads as
+ * "nobody bought", and the count doesn't matter to the buyer. The real count is in /admin.
  * `strike` puts the struck-through regular price in front ("Rs 999 · ...").
- * Every instance on a page shares one request.
  */
-let pending: Promise<number | null> | null = null;
-function seatsLeft() {
-  pending ??= fetch("/api/webinar/seats")
-    .then((r) => r.json())
-    .then((j) => (typeof j.left === "number" ? j.left : null))
-    .catch(() => null);
-  return pending;
-}
-
 export function SeatsLeft({ className = "", strike = false }: { className?: string; strike?: boolean }) {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    seatsLeft().then(setLeft);
-  }, []);
-
-  const total = WEBINAR.earlyBirdSeats;
-  const showCount = left !== null && total - left >= 10;
   return (
     <p className={className}>
       {strike && (
@@ -34,14 +14,7 @@ export function SeatsLeft({ className = "", strike = false }: { className?: stri
           <s>{rs(WEBINAR.regularPrice)}</s> ·{" "}
         </>
       )}
-      {showCount ? (
-        <>
-          Early-bird price · <strong className="text-rose">{left} of {total} seats left</strong>
-        </>
-      ) : (
-        <>Early-bird price for the first {total} seats</>
-      )}
+      Early-bird price · <strong className="text-rose">Limited seats</strong>
     </p>
   );
 }
-

@@ -22,7 +22,7 @@ export default function Terms() {
           The live webinar is on {WEBINAR.dateLabel} at {WEBINAR.timeLabel}, for about {WEBINAR.minutes} minutes, live on Zoom.
         </li>
         <li>
-          The ticket costs {rs(WEBINAR.price)} for the first {WEBINAR.earlyBirdSeats} seats (early-bird). After that it costs {rs(WEBINAR.regularPrice)}.
+          The ticket costs {rs(WEBINAR.price)} for a limited number of early-bird seats. After that it costs {rs(WEBINAR.regularPrice)}.
         </li>
         <li>You pay by JazzCash, Easypaisa or bank transfer and upload the payment screenshot on this website.</li>
         <li>Your seat is confirmed after we match your screenshot with the payment. Then we add you to the WhatsApp group, where we share the Zoom link.</li>
