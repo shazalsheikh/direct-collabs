@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { readAttribution } from "@/lib/attribution";
+import { whatsappLink } from "@/lib/site.config";
 
 type Errors = Partial<Record<"name" | "whatsapp" | "city" | "instagram" | "receipt" | "form", string>>;
 
@@ -100,6 +101,8 @@ export function PayForm() {
       if (!res.ok) {
         setErrors({ ...(j.fields ?? {}), form: j.fields ? undefined : "Something went wrong. Try again, or WhatsApp us your screenshot." });
         setBusy(false);
+        // The screenshot check failed: take them back up to the upload box.
+        requestAnimationFrame(() => document.querySelector("[data-err]")?.scrollIntoView({ behavior: "smooth", block: "center" }));
         return;
       }
       router.push(`/webinar/thank-you?r=${encodeURIComponent(j.ref)}&e=${encodeURIComponent(eventId)}`);
@@ -180,6 +183,16 @@ export function PayForm() {
               {file && <span className="text-[14px] text-muted">Change</span>}
             </button>
             {err("receipt")}
+            {errors.receipt?.includes("WhatsApp") && whatsappLink("Hi, here is my payment screenshot for the class.") && (
+              <a
+                href={whatsappLink("Hi, here is my payment screenshot for the class.")}
+                target="_blank"
+                rel="noopener"
+                className="mt-1 inline-block text-[14px] font-bold text-rose underline underline-offset-2"
+              >
+                Send it on WhatsApp →
+              </a>
+            )}
           </label>
 
           <label className="block">
@@ -221,7 +234,7 @@ export function PayForm() {
             disabled={busy}
             className="flex min-h-14 w-full items-center justify-center gap-2 rounded-[50px] bg-rose font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(184,50,95,0.65)] transition-[transform,opacity] hover:bg-[#9c2650] active:scale-[0.98] disabled:opacity-60"
           >
-            {busy ? "Locking your seat…" : "Lock my seat →"}
+            {busy ? "Checking your payment…" : "Lock my seat →"}
           </button>
         </div>
       </form>

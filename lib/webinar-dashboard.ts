@@ -68,7 +68,7 @@ function totals(rows: Reg[]): Totals {
     if (r.status === "Won") {
       t.sales += 1;
       t.revenue += amountOf(r);
-    } else if (r.status === "Not a fit") t.rejected += 1;
+    } else if (r.status === "Not a fit" || r.utm?.check === "fail") t.rejected += 1; // failed the screenshot check: no seat
     else {
       t.toVerify += 1;
       t.toVerifyValue += amountOf(r);

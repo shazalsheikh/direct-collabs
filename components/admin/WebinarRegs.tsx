@@ -11,8 +11,10 @@ import { WEBINAR } from "@/lib/webinar.config";
  * Verify opens WhatsApp with the confirmation message ready to send.
  * Stored statuses: New = to verify, Won = verified, Not a fit = rejected.
  */
-const LABEL: Record<string, string> = { New: "To verify", Won: "Verified", "Not a fit": "Rejected" };
-type Tab = "New" | "Won" | "Not a fit" | "all";
+const LABEL: Record<string, string> = { New: "To verify", Won: "Verified", "Not a fit": "Rejected", fail: "Failed check" };
+type Tab = "New" | "Won" | "Not a fit" | "fail" | "all";
+/** A screenshot that failed the automatic check, still waiting: shown on its own tab, holds no seat. */
+const tabOf = (r: WebinarReg) => (r.status === "New" && r.utm?.check === "fail" ? "fail" : r.status);
 
 function ago(iso: string) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -23,10 +25,10 @@ function ago(iso: string) {
 
 export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
   const mine = (regs ?? []).filter((r) => r.utm?.webinar === WEBINAR.id);
-  const [tab, setTab] = useState<Tab>(mine.some((r) => r.status === "New") ? "New" : "all");
+  const [tab, setTab] = useState<Tab>(mine.some((r) => tabOf(r) === "New") ? "New" : "all");
   if (!regs) return null;
-  const count = (t: Tab) => (t === "all" ? mine.length : mine.filter((r) => r.status === t).length);
-  const list = tab === "all" ? mine : mine.filter((r) => r.status === tab);
+  const count = (t: Tab) => (t === "all" ? mine.length : mine.filter((r) => tabOf(r) === t).length);
+  const list = tab === "all" ? mine : mine.filter((r) => tabOf(r) === tab);
 
   return (
     <section className="mt-10">
@@ -42,6 +44,7 @@ export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
             ["New", "To verify"],
             ["Won", "Verified"],
             ["Not a fit", "Rejected"],
+            ["fail", "Failed check"],
             ["all", "All"],
           ] as [Tab, string][]
         ).map(([t, label]) => (
@@ -116,8 +119,9 @@ function Row({ r }: { r: WebinarReg }) {
           <p
             className={`mt-2 inline-flex rounded-md px-2 py-0.5 text-[12px] font-semibold ${status === "Won" ? "bg-[#2f7d4f]/10 text-[#2f7d4f]" : status === "Not a fit" ? "bg-[#c0392b]/10 text-[#c0392b]" : "bg-rose/10 text-rose"}`}
           >
-            {LABEL[status] ?? status}
+            {LABEL[status === "New" && r.utm?.check === "fail" ? "fail" : status] ?? status}
           </p>
+          <Check r={r} />
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -144,5 +148,24 @@ function Row({ r }: { r: WebinarReg }) {
         {err && <span className="self-center text-[13px] text-[#c0392b]">{err}</span>}
       </div>
     </li>
+  );
+}
+
+/** What the automatic screenshot check found. */
+function Check({ r }: { r: WebinarReg }) {
+  const u = r.utm ?? {};
+  if (!u.check) return null;
+  let read: { amount?: number | null; to?: string | null; acct?: string | null; date?: string | null } = {};
+  try {
+    read = JSON.parse(u.read || "{}");
+  } catch {}
+  const seen = [read.amount != null ? `Rs ${read.amount}` : "", read.to ?? "", read.acct ?? "", u.txn ? `TID ${u.txn}` : ""].filter(Boolean).join(" · ");
+  const tone = u.check === "pass" ? "text-[#2f7d4f]" : u.check === "fail" ? "text-[#c0392b]" : "text-muted";
+  const head = u.check === "pass" ? "✅ Auto-verified" : u.check === "fail" ? `⚠️ ${u.check_reason || "Failed check"}` : "🕑 Not auto-checked, check by hand";
+  return (
+    <div className="mt-1.5 text-[12px] leading-snug">
+      <p className={`font-semibold ${tone}`}>{head}</p>
+      {seen && <p className="text-muted">Read: {seen}</p>}
+    </div>
   );
 }

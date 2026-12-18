@@ -1,7 +1,10 @@
 import { NextResponse, after } from "next/server";
-import { saveWebinarRegistration } from "@/lib/webinar";
+import { createHash } from "node:crypto";
+import { saveWebinarRegistration, receiptAlreadyUsed } from "@/lib/webinar";
 import { DbUnavailable } from "@/lib/orders";
-import { WEBINAR } from "@/lib/webinar.config";
+import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
+import { readReceipt } from "@/lib/receipt-read";
+import { checkReceipt, type RuleConfig } from "@/lib/receipt-rules";
 import { normalizePkPhone, cleanHandle } from "@/lib/format";
 import { sendCapiEvent } from "@/lib/capi";
 import { SITE } from "@/lib/site.config";
@@ -11,6 +14,14 @@ const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png",
 const MAX = 5 * 1024 * 1024;
 const str = (v: FormDataEntryValue | null, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+// Who the money must reach. Names are matched in lower case; masked forms like "SHA*** ALI" also pass.
+const RULES: RuleConfig = {
+  price: WEBINAR.price,
+  names: ["shazal"],
+  accounts: WEBINAR_PAY.map((p) => p.number.replace(/\D/g, "")),
+  maxAgeDays: 3,
+};
+
 function cookie(header: string | null, name: string) {
   const m = header?.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
   return m ? decodeURIComponent(m[1]) : null;
@@ -18,9 +29,12 @@ function cookie(header: string | null, name: string) {
 
 /**
  * POST /api/webinar (multipart)
- * A paid webinar seat: details + payment screenshot. Saves the screenshot privately, stores the
- * registration for /admin, and sends the server half of the Purchase event (same event_id as the
- * thank-you page, so Meta counts it once).
+ * A paid webinar seat: details + payment screenshot.
+ * The screenshot is read by Claude and checked (receiver, amount, success, transaction ID, date, reuse):
+ *  - pass   -> saved as verified ("Won"), Purchase sent, buyer goes to the thank-you page with the group link
+ *  - fail   -> saved for the record (holds no seat), 422 with a plain message so they can upload again
+ *  - can't check (no key, timeout, API error) -> saved "to verify" like before and let through;
+ *    the admin check and WhatsApp group approval are the safety net.
  */
 export async function POST(req: Request) {
   let form: FormData;
@@ -57,17 +71,44 @@ export async function POST(req: Request) {
 
   try {
     const f = file as File;
+    const bytes = await f.arrayBuffer();
+    const hash = createHash("sha256").update(Buffer.from(bytes)).digest("hex");
+
+    const [read, used] = await Promise.all([readReceipt(bytes, f.type), receiptAlreadyUsed(null, hash)]);
+    let check: Record<string, string>;
+    let verdict: ReturnType<typeof checkReceipt> | null = null;
+    if (!read) {
+      check = { check: "manual", check_reason: "Automatic check didn't run", hash };
+    } else {
+      const txn = read.txn_id?.replace(/\s+/g, "") || null;
+      const txnUsed = txn ? (await receiptAlreadyUsed(txn, "-")).txnUsed : false;
+      verdict = checkReceipt(read, RULES, { now: new Date(), txnUsed, imageUsed: used.imageUsed });
+      check = {
+        check: verdict.ok ? "pass" : "fail",
+        check_reason: verdict.ok ? "" : verdict.reason,
+        hash,
+        txn: txn ?? "",
+        read: JSON.stringify({ amount: read.amount, to: read.receiver_name, acct: read.receiver_account, date: read.date, status: read.status, notes: read.notes }).slice(0, 600),
+      };
+    }
+
     const { id } = await saveWebinarRegistration({
       name,
       whatsapp: whatsapp as string,
       instagram,
       city,
-      receipt: { bytes: await f.arrayBuffer(), type: f.type, ext: TYPES[f.type] },
+      receipt: { bytes, type: f.type, ext: TYPES[f.type] },
       utm,
+      status: verdict?.ok ? "Won" : "New",
+      check,
       fbp: short(attr.fbp),
       fbc: short(attr.fbc),
       fbclid: short(attr.fbclid),
     });
+
+    if (verdict && !verdict.ok) {
+      return NextResponse.json({ error: "receipt", kind: verdict.kind, fields: { receipt: verdict.message } }, { status: 422 });
+    }
 
     // Server half of Purchase. No-op until META_CAPI_TOKEN is set.
     const ck = req.headers.get("cookie");
