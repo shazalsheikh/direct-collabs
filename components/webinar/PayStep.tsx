@@ -12,7 +12,6 @@ import { WEBINAR } from "@/lib/webinar.config";
 export type Who = {
   name: string;
   whatsapp: string;
-  city: string;
   instagram: string;
 };
 
@@ -30,7 +29,6 @@ export function readHold(): Who | null {
       return {
         name: h.name,
         whatsapp: h.whatsapp,
-        city: h.city ?? "",
         instagram: h.instagram ?? "",
       };
   } catch {}

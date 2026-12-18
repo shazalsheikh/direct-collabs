@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   const whatsapp = normalizePkPhone(str(form.get("whatsapp"), 30));
   if (!whatsapp) fields.whatsapp = "WhatsApp number like 03XX XXXXXXX.";
   const city = str(form.get("city"), 60);
-  if (city.length < 2) fields.city = "Your city, please.";
+  // City is no longer asked; still stored if an older page sends it.
   const instagram = cleanHandle(str(form.get("instagram"), 60));
   if (instagram.length < 2) fields.instagram = "Your Insta username, please.";
   const file = form.get("receipt");

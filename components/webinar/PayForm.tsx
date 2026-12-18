@@ -10,34 +10,12 @@ import { track } from "@/lib/track";
 import { saveHold, usePayStep, type Who } from "./PayStep";
 
 type Errors = Partial<
-  Record<
-    "name" | "whatsapp" | "city" | "instagram" | "receipt" | "form",
-    string
-  >
+  Record<"name" | "whatsapp" | "instagram" | "receipt" | "form", string>
 >;
-
-/** Suggestions while typing the city. Any city can still be typed. */
-const CITIES = [
-  "Karachi",
-  "Lahore",
-  "Islamabad",
-  "Rawalpindi",
-  "Faisalabad",
-  "Multan",
-  "Peshawar",
-  "Quetta",
-  "Hyderabad",
-  "Sialkot",
-  "Gujranwala",
-  "Bahawalpur",
-  "Sargodha",
-  "Abbottabad",
-  "Sukkur",
-];
 
 const PHONE_OK = (v: string) =>
   /^(\+?92|0)?3\d{9}$/.test(v.replace(/[\s-]/g, ""));
-const DETAIL_KEYS = ["name", "whatsapp", "city", "instagram"] as const;
+const DETAIL_KEYS = ["name", "whatsapp", "instagram"] as const;
 
 /** Same rules as the server. */
 function checkDetails(w: Who): Errors {
@@ -45,7 +23,6 @@ function checkDetails(w: Who): Errors {
   if (w.name.length < 2) e.name = "Your name, please.";
   if (!PHONE_OK(w.whatsapp))
     e.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
-  if (w.city.length < 2) e.city = "Your city, please.";
   if (w.instagram.replace("@", "").length < 2)
     e.instagram = "Your Insta username, please.";
   return e;
@@ -118,7 +95,7 @@ const cta =
 
 /**
  * The pay page form, in two steps:
- * 1. All details (name, WhatsApp, city, Insta), saved as a "hold" so you can follow up if they never pay.
+ * 1. All details (name, WhatsApp, Insta), saved as a "hold" so you can follow up if they never pay.
  * 2. Send money + upload the screenshot. Nothing else to type after paying.
  */
 export function PayForm() {
@@ -289,23 +266,6 @@ export function PayForm() {
             {err("whatsapp")}
           </label>
           <label className="block">
-            <span className="text-[15px] font-semibold">Your city</span>
-            <input
-              name="city"
-              defaultValue={who?.city}
-              list="pk-cities"
-              autoComplete="address-level2"
-              placeholder="Lahore"
-              className={field}
-            />
-            <datalist id="pk-cities">
-              {CITIES.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-            {err("city")}
-          </label>
-          <label className="block">
             <span className="text-[15px] font-semibold">
               Your Insta username
             </span>
@@ -458,13 +418,19 @@ export function PayForm() {
             )}
           </p>
           {/* Two lines: the action, then what happens next (step 3 of 3). */}
-          <button type="submit" disabled={busy} className={`${cta} flex-col gap-0 py-2.5`}>
+          <button
+            type="submit"
+            disabled={busy}
+            className={`${cta} flex-col gap-0 py-2.5`}
+          >
             {busy ? (
               "Checking your payment…"
             ) : (
               <>
                 <span>I&apos;ve paid. Lock my seat →</span>
-                <span className="text-[12px] font-semibold tracking-[0.5px] text-white/80">&amp; join the WhatsApp group</span>
+                <span className="text-[12px] font-semibold tracking-[0.5px] text-white/80">
+                  &amp; join the WhatsApp group
+                </span>
               </>
             )}
           </button>
