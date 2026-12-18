@@ -457,8 +457,16 @@ export function PayForm() {
               </span>
             )}
           </p>
-          <button type="submit" disabled={busy} className={cta}>
-            {busy ? "Checking your payment…" : "Lock my seat →"}
+          {/* Two lines: the action, then what happens next (step 3 of 3). */}
+          <button type="submit" disabled={busy} className={`${cta} flex-col gap-0 py-2.5`}>
+            {busy ? (
+              "Checking your payment…"
+            ) : (
+              <>
+                <span>I&apos;ve paid. Lock my seat →</span>
+                <span className="text-[12px] font-semibold tracking-[0.5px] text-white/80">&amp; join the WhatsApp group</span>
+              </>
+            )}
           </button>
         </div>
       </form>
