@@ -1,11 +1,25 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { readAttribution } from "@/lib/attribution";
 import { whatsappLink } from "@/lib/site.config";
+import { track } from "@/lib/track";
+import { BookedCount } from "./SeatsLeft";
+
+/** Step-1 details, remembered on this phone so leaving for the bank app and coming back skips step 1. */
+type Who = { name: string; whatsapp: string };
+const HOLD_KEY = "dc_hold";
+function readHold(): Who | null {
+  try {
+    const h = JSON.parse(localStorage.getItem(HOLD_KEY) || "null");
+    if (h?.webinar === WEBINAR.id && Date.now() - h.at < 7 * 864e5 && h.name && h.whatsapp) return { name: h.name, whatsapp: h.whatsapp };
+  } catch {}
+  return null;
+}
+const PHONE_OK = (v: string) => /^(\+?92|0)?3\d{9}$/.test(v.replace(/[\s-]/g, ""));
 
 type Errors = Partial<Record<"name" | "whatsapp" | "city" | "instagram" | "receipt" | "form", string>>;
 
@@ -65,6 +79,60 @@ export function PayForm() {
   const [preview, setPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
+  const [who, setWho] = useState<Who | null>(null);
+  const [already, setAlready] = useState(false);
+  // Read after hydration (the page is static, so the server can't know what's saved on this phone).
+  useEffect(() => {
+    const h = readHold();
+    if (h) queueMicrotask(() => setWho(h));
+  }, []);
+
+  /** Step 1: save name + WhatsApp as a hold, then show the payment steps. Never blocks on a server error. */
+  async function hold(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const fd = new FormData(e.currentTarget);
+    const name = String(fd.get("name") ?? "").trim();
+    const whatsapp = String(fd.get("whatsapp") ?? "").trim();
+    const errs: Errors = {};
+    if (name.length < 2) errs.name = "Your name, please.";
+    if (!PHONE_OK(whatsapp)) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setBusy(true);
+    let wasBooked = false;
+    try {
+      const res = await fetch("/api/webinar/hold", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, whatsapp, website: fd.get("website"), attribution: readAttribution() }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 400 && j.fields) {
+        setErrors(j.fields);
+        setBusy(false);
+        return;
+      }
+      wasBooked = Boolean(j.already);
+    } catch {}
+    track("Lead", { once: true, value: WEBINAR.price, contentName: `Webinar ${WEBINAR.id}` });
+    try {
+      localStorage.setItem(HOLD_KEY, JSON.stringify({ name, whatsapp, webinar: WEBINAR.id, at: Date.now() }));
+    } catch {}
+    setAlready(wasBooked);
+    setWho({ name, whatsapp });
+    setBusy(false);
+    requestAnimationFrame(() => document.getElementById("pay-steps")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
+  function changeWho() {
+    try {
+      localStorage.removeItem(HOLD_KEY);
+    } catch {}
+    setWho(null);
+    setAlready(false);
+    setErrors({});
+  }
 
   function pick(f: File | null) {
     setFile(f);
@@ -78,8 +146,12 @@ export function PayForm() {
     if (busy) return;
     const fd = new FormData(e.currentTarget);
     const errs: Errors = {};
+    if (who) {
+      fd.set("name", who.name);
+      fd.set("whatsapp", who.whatsapp);
+    }
     if (String(fd.get("name") ?? "").trim().length < 2) errs.name = "Your name, please.";
-    if (!/^(\+?92|0)?3\d{9}$/.test(String(fd.get("whatsapp") ?? "").replace(/[\s-]/g, ""))) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
+    if (!PHONE_OK(String(fd.get("whatsapp") ?? ""))) errs.whatsapp = "WhatsApp number like 03XX XXXXXXX. The Zoom link comes here.";
     if (String(fd.get("city") ?? "").trim().length < 2) errs.city = "Your city, please.";
     if (String(fd.get("instagram") ?? "").replace("@", "").trim().length < 2) errs.instagram = "Your Insta username, please.";
     if (!file) errs.receipt = "Upload your payment screenshot.";
@@ -105,6 +177,9 @@ export function PayForm() {
         requestAnimationFrame(() => document.querySelector("[data-err]")?.scrollIntoView({ behavior: "smooth", block: "center" }));
         return;
       }
+      try {
+        localStorage.removeItem(HOLD_KEY);
+      } catch {}
       router.push(`/webinar/thank-you?r=${encodeURIComponent(j.ref)}&e=${encodeURIComponent(eventId)}`);
     } catch {
       setErrors({ form: "No internet? Check your connection and tap again." });
@@ -119,8 +194,51 @@ export function PayForm() {
       </p>
     ) : null;
 
+  if (!who)
+    return (
+      <form onSubmit={hold} noValidate className="rounded-[1.5rem] border-2 border-rose/25 bg-white p-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:p-6">
+        <p className="font-asap text-[22px] leading-tight font-bold">Where do we send your Zoom link?</p>
+        <p className="mt-1 text-[14px] text-muted">Takes 10 seconds. Next you&apos;ll see where to send {rs(WEBINAR.price)}.</p>
+        <div className="mt-4 space-y-4">
+          <label className="block">
+            <span className="text-[15px] font-semibold">Your name</span>
+            <input name="name" autoComplete="name" placeholder="Ayesha Khan" className={field} />
+            {err("name")}
+          </label>
+          <label className="block">
+            <span className="text-[15px] font-semibold">WhatsApp number</span>
+            <input name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="03XX XXXXXXX" className={field} />
+            <span className="mt-1 block text-[13px] text-muted">The Zoom link and reminders come here.</span>
+            {err("whatsapp")}
+          </label>
+          {/* Honeypot: hidden from people, bots fill it. */}
+          <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+          <button
+            type="submit"
+            disabled={busy}
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-[50px] bg-rose font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(184,50,95,0.65)] transition-[transform,opacity] hover:bg-[#9c2650] active:scale-[0.98] disabled:opacity-60"
+          >
+            {busy ? "Saving…" : "Hold my seat →"}
+          </button>
+        </div>
+      </form>
+    );
+
   return (
-    <div className="space-y-8">
+    <div id="pay-steps" className="scroll-mt-4 space-y-8">
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-blush/40 px-4 py-3 text-[14px]">
+        <p className="min-w-0 truncate">
+          ✅ Seat held for <strong>{who.name}</strong> · {who.whatsapp}
+        </p>
+        <button type="button" onClick={changeWho} className="min-h-9 shrink-0 text-[13px] font-semibold text-rose underline underline-offset-2">
+          Change
+        </button>
+      </div>
+      {already && (
+        <p className="rounded-2xl bg-blush px-4 py-3 text-[14px] font-medium">
+          You&apos;ve already sent us a screenshot with this number. Check WhatsApp for your confirmation, or upload again below if you paid again.
+        </p>
+      )}
       {/* Step 1 */}
       <section>
         <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
@@ -195,17 +313,11 @@ export function PayForm() {
             )}
           </label>
 
-          <label className="block">
-            <span className="text-[15px] font-semibold">Your name</span>
-            <input name="name" autoComplete="name" placeholder="Ayesha Khan" className={field} />
-            {err("name")}
-          </label>
-          <label className="block">
-            <span className="text-[15px] font-semibold">WhatsApp number</span>
-            <input name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="03XX XXXXXXX" className={field} />
-            <span className="mt-1 block text-[13px] text-muted">The Zoom link and reminders come here.</span>
-            {err("whatsapp")}
-          </label>
+          {(errors.name || errors.whatsapp) && (
+            <p data-err className="rounded-xl bg-blush px-4 py-3 text-[14px] font-semibold text-rose">
+              {errors.name ?? errors.whatsapp} Tap Change at the top.
+            </p>
+          )}
           <label className="block">
             <span className="text-[15px] font-semibold">Your city</span>
             <input name="city" list="pk-cities" autoComplete="address-level2" placeholder="Lahore" className={field} />
@@ -229,6 +341,10 @@ export function PayForm() {
               {errors.form}
             </p>
           )}
+          <p className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-center text-[13px] font-medium text-navy/75">
+            <BookedCount />
+            {WEBINAR.ticketRefund && <span>🛡️ Money back if it&apos;s not worth it</span>}
+          </p>
           <button
             type="submit"
             disabled={busy}

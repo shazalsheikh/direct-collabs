@@ -3,18 +3,23 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { WebinarReg } from "@/lib/webinar";
-import { WEBINAR } from "@/lib/webinar.config";
+import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
+import { SITE } from "@/lib/site.config";
+import { rs } from "@/lib/format";
 
 /**
  * Paid webinar seats for the current webinar, newest first, in tabs: To verify / Verified / Rejected / All.
  * Open the screenshot, check it against your JazzCash / bank app, then Verify (or Reject).
  * Verify opens WhatsApp with the confirmation message ready to send.
  * Stored statuses: New = to verify, Won = verified, Not a fit = rejected.
+ * "Didn't pay yet" = filled step 1 (name + WhatsApp) but never uploaded: utm.stage = "hold".
+ * Contacted on a hold = you've sent the reminder.
  */
 const LABEL: Record<string, string> = { New: "To verify", Won: "Verified", "Not a fit": "Rejected", fail: "Failed check" };
-type Tab = "New" | "Won" | "Not a fit" | "fail" | "all";
-/** A screenshot that failed the automatic check, still waiting: shown on its own tab, holds no seat. */
-const tabOf = (r: WebinarReg) => (r.status === "New" && r.utm?.check === "fail" ? "fail" : r.status);
+type Tab = "New" | "Won" | "Not a fit" | "fail" | "hold" | "all";
+/** Which tab a row sits in. A failed screenshot still waiting has its own tab; removed holds are hidden. */
+const tabOf = (r: WebinarReg) =>
+  r.utm?.stage === "hold" ? (r.status === "Not a fit" ? "removed" : "hold") : r.status === "New" && r.utm?.check === "fail" ? "fail" : r.status;
 
 function ago(iso: string) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -25,17 +30,18 @@ function ago(iso: string) {
 
 export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
   const mine = (regs ?? []).filter((r) => r.utm?.webinar === WEBINAR.id);
+  const uploads = mine.filter((r) => r.utm?.stage !== "hold");
   const [tab, setTab] = useState<Tab>(mine.some((r) => tabOf(r) === "New") ? "New" : "all");
   if (!regs) return null;
-  const count = (t: Tab) => (t === "all" ? mine.length : mine.filter((r) => tabOf(r) === t).length);
-  const list = tab === "all" ? mine : mine.filter((r) => tabOf(r) === tab);
+  const count = (t: Tab) => (t === "all" ? uploads.length : mine.filter((r) => tabOf(r) === t).length);
+  const list = tab === "all" ? uploads : mine.filter((r) => tabOf(r) === tab);
 
   return (
     <section className="mt-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="font-asap text-[24px] font-extrabold text-navy">
           Seats for {WEBINAR.dateShort}
-          <span className="ml-2 text-[14px] text-muted">{mine.length} uploads</span>
+          <span className="ml-2 text-[14px] text-muted">{uploads.length} uploads</span>
         </p>
       </div>
       <div className="mt-3 flex gap-1 overflow-x-auto rounded-full border border-rose/20 bg-white p-1 text-[14px] font-semibold">
@@ -45,6 +51,7 @@ export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
             ["Won", "Verified"],
             ["Not a fit", "Rejected"],
             ["fail", "Failed check"],
+            ["hold", "Didn't pay yet"],
             ["all", "All"],
           ] as [Tab, string][]
         ).map(([t, label]) => (
@@ -61,9 +68,7 @@ export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
       </div>
       <ul className="mt-3 space-y-2">
         {list.length === 0 && <li className="rounded-2xl border border-dashed border-rose/20 bg-white p-6 text-center text-sm text-muted">Nothing here.</li>}
-        {list.map((r) => (
-          <Row key={r.id} r={r} />
-        ))}
+        {list.map((r) => (r.utm?.stage === "hold" ? <HoldRow key={r.id} r={r} /> : <Row key={r.id} r={r} />))}
       </ul>
     </section>
   );
@@ -174,5 +179,61 @@ function Check({ r }: { r: WebinarReg }) {
       <p className={`font-semibold ${tone}`}>{head}</p>
       {seen && <p className="text-muted">Read: {seen}</p>}
     </div>
+  );
+}
+
+/** Filled step 1 but never uploaded: one tap opens WhatsApp with a reminder and marks them reminded. */
+function HoldRow({ r }: { r: WebinarReg }) {
+  const router = useRouter();
+  const [status, setStatus] = useState(r.status);
+  const [err, setErr] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const first = r.name.split(" ")[0];
+  const pay = WEBINAR_PAY[0];
+  const msg = `Hi ${first}! Your seat for the live Zoom class on ${WEBINAR.dateLabel} at ${WEBINAR.timeLabel} is on hold. To lock it, send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and upload the screenshot here: ${SITE.url}/webinar/pay\n\nAny problem paying? Just reply here.`;
+  const wa = `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(msg)}`;
+
+  async function set(next: "Contacted" | "Not a fit") {
+    const prev = status;
+    setStatus(next);
+    setErr(null);
+    try {
+      const res = await fetch(`/api/admin/application/${r.id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next }) });
+      if (!res.ok) throw new Error(String(res.status));
+      start(() => router.refresh());
+    } catch {
+      setStatus(prev);
+      setErr("Could not save. Try again.");
+    }
+  }
+
+  return (
+    <li className={`rounded-2xl border bg-white p-4 ${status === "Contacted" ? "border-rose/15" : "border-rose/40"}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate font-semibold text-navy">{r.name}</p>
+          <p className="text-[13px] text-muted">+{r.whatsapp}</p>
+        </div>
+        <span className="shrink-0 text-[12px] text-muted">{ago(r.created_at)} ago</span>
+      </div>
+      <p className={`mt-2 inline-flex rounded-md px-2 py-0.5 text-[12px] font-semibold ${status === "Contacted" ? "bg-[#2f7d4f]/10 text-[#2f7d4f]" : "bg-[#b7791f]/10 text-[#b7791f]"}`}>
+        {status === "Contacted" ? "Reminder sent" : "Didn't pay yet"}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <a
+          href={wa}
+          target="_blank"
+          rel="noopener"
+          onClick={() => status !== "Contacted" && set("Contacted")}
+          className="inline-flex min-h-10 items-center rounded-full bg-rose px-4 text-sm font-semibold text-white hover:bg-[#9c2650]"
+        >
+          {status === "Contacted" ? `WhatsApp ${first} again` : `Send reminder to ${first}`}
+        </a>
+        <button type="button" disabled={pending} onClick={() => set("Not a fit")} className="min-h-10 rounded-full border border-rose/20 px-4 text-sm text-navy/70">
+          Remove
+        </button>
+        {err && <span className="self-center text-[13px] text-[#c0392b]">{err}</span>}
+      </div>
+    </li>
   );
 }

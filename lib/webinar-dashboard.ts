@@ -126,7 +126,9 @@ export async function loadDashboard(sp: Record<string, string | string[] | undef
   ]);
   if (regsRes.error) console.error(regsRes.error);
 
-  const all = ((regsRes.data ?? []) as Reg[]).filter((r) => source === "all" || (source === "meta" ? fromMeta(r) : !fromMeta(r)));
+  const all = ((regsRes.data ?? []) as Reg[])
+    .filter((r) => r.utm?.stage !== "hold") // step-1 holds: no payment yet, not an upload or a sale
+    .filter((r) => source === "all" || (source === "meta" ? fromMeta(r) : !fromMeta(r)));
   const inCur = all.filter((r) => pktDay(r.created_at) >= from);
   const inPrev = prevFrom ? all.filter((r) => pktDay(r.created_at) < from) : null;
 

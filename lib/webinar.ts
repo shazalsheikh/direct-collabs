@@ -57,21 +57,75 @@ export async function saveWebinarRegistration(r: {
       fbclid: r.fbclid,
       status: r.status,
   };
-  // A person who failed the check and tries again keeps ONE row: the failed attempt is updated in place.
+  // One row per person: the upload fills in their step-1 hold, or replaces a failed attempt.
   const { data: prev } = await client
     .from("applications")
     .select("id")
     .eq("whatsapp", r.whatsapp)
     .eq("utm->>webinar", WEBINAR.id)
-    .eq("utm->>check", "fail")
-    .eq("status", "New")
+    .neq("status", "Not a fit")
+    .or("utm->>stage.eq.hold,and(utm->>check.eq.fail,status.eq.New)")
     .order("created_at", { ascending: false })
     .limit(1);
   const res = prev?.[0]
-    ? await client.from("applications").update({ ...row, updated_at: new Date().toISOString() }).eq("id", prev[0].id).select("id").single()
+    ? // created_at moves to the upload time so the dashboard counts the sale on the day they paid.
+      await client.from("applications").update({ ...row, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", prev[0].id).select("id").single()
     : await client.from("applications").insert(row).select("id").single();
   if (res.error) throw new Error(res.error.message);
   return { id: res.data.id as string };
+}
+
+/**
+ * Step 1 of the pay page: name + WhatsApp before they leave to pay. Saved as a "hold" (utm.stage = "hold"),
+ * which takes no seat and isn't a sale. It shows in /admin under "Didn't pay yet" so you can send a reminder.
+ * The upload later fills in this same row. Repeat taps update the hold instead of adding rows.
+ */
+export async function saveWebinarHold(h: {
+  name: string;
+  whatsapp: string;
+  utm: Record<string, string>;
+  fbp: string | null;
+  fbc: string | null;
+  fbclid: string | null;
+}): Promise<{ id: string; already: boolean }> {
+  const client = db();
+  if (!client) throw new DbUnavailable();
+  const { data: existing } = await client
+    .from("applications")
+    .select("id,utm")
+    .eq("whatsapp", h.whatsapp)
+    .eq("utm->>kind", "webinar")
+    .eq("utm->>webinar", WEBINAR.id)
+    .neq("status", "Not a fit")
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const row = existing?.[0] as { id: string; utm: Record<string, string> } | undefined;
+  // Already uploaded a screenshot: nothing to hold.
+  if (row && row.utm?.stage !== "hold") return { id: row.id, already: true };
+  if (row) {
+    const { error } = await client.from("applications").update({ name: h.name, updated_at: new Date().toISOString() }).eq("id", row.id);
+    if (error) throw new Error(error.message);
+    return { id: row.id, already: false };
+  }
+  const { data, error } = await client
+    .from("applications")
+    .insert({
+      name: h.name,
+      whatsapp: h.whatsapp,
+      instagram: "",
+      followers: "",
+      rate: "Webinar ticket",
+      paid_status: "Not paid yet",
+      utm: { ...h.utm, kind: "webinar", webinar: WEBINAR.id, stage: "hold" },
+      fbp: h.fbp,
+      fbc: h.fbc,
+      fbclid: h.fbclid,
+      status: "New",
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+  return { id: data.id as string, already: false };
 }
 
 /**
@@ -127,6 +181,8 @@ export async function countWebinarSeatsTaken(): Promise<number | null> {
     .eq("utm->>webinar", WEBINAR.id)
     .neq("status", "Not a fit")
     // A screenshot that failed the automatic check holds no seat, unless you verify it by hand.
-    .or("status.neq.New,utm->>check.is.null,utm->>check.neq.fail");
+    .or("status.neq.New,utm->>check.is.null,utm->>check.neq.fail")
+    // Step-1 holds (no payment yet) never take a seat.
+    .or("utm->>stage.is.null,utm->>stage.neq.hold");
   return error ? null : (count ?? 0);
 }
