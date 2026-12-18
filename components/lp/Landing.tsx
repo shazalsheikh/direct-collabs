@@ -16,7 +16,6 @@ import { Guarantee } from "./Guarantee";
 import { FAQ } from "./FAQ";
 import { Final } from "./Final";
 import { Footer } from "./Footer";
-import { WhatsAppFloat } from "./WhatsAppFloat";
 import { StickyBar } from "./StickyBar";
 
 /**
@@ -46,7 +45,6 @@ export function Landing({ hero }: { hero: HeroVariant }) {
       </main>
       <Footer />
       <StickyBar />
-      <WhatsAppFloat />
     </div>
   );
 }

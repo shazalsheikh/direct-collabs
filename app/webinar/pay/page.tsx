@@ -3,7 +3,6 @@ import { WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { PayForm } from "@/components/webinar/PayForm";
 import { ViewTracker } from "@/components/webinar/ViewTracker";
-import { WhatsAppFloat } from "@/components/lp/WhatsAppFloat";
 import { WebinarFooter } from "@/components/webinar/WebinarFooter";
 import { SeatsLeft } from "@/components/webinar/SeatsLeft";
 import { COVER } from "@/components/webinar/content";
@@ -103,8 +102,7 @@ export default function WebinarPay() {
         <main className="mx-auto max-w-[585px] px-5 pt-4 pb-16">
           <PayForm />
         </main>
-        <WebinarFooter className="pb-28" />
-        <WhatsAppFloat low />
+        <WebinarFooter className="pb-12" />
       </div>
     </PayStepProvider>
   );
