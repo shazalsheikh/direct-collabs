@@ -232,10 +232,7 @@ export function PayForm() {
         className="rounded-[1.5rem] border-2 border-rose/25 bg-white p-4 shadow-[0_20px_50px_-30px_rgba(184,50,95,0.45)] sm:p-6"
       >
         <p className="font-asap text-[22px] leading-tight font-bold">
-          Where do we send your Zoom link?
-        </p>
-        <p className="mt-1 text-[14px] text-muted">
-          Next you&apos;ll see where to send {rs(WEBINAR.price)}.
+          Your details
         </p>
         <div className="mt-4 space-y-4">
           <label className="block">
