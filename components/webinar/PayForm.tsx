@@ -93,7 +93,7 @@ const field =
 const cta =
   "flex min-h-14 w-full items-center justify-center gap-2 rounded-[50px] bg-rose font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(184,50,95,0.65)] transition-[transform,opacity] hover:bg-[#9c2650] active:scale-[0.98] disabled:opacity-60";
 
-/** "Hold my seat" once the seat is held: navy instead of rose, still tappable to save changed details. */
+/** "Hold my seat" once the details are saved: navy instead of rose, still tappable to save changed details. */
 const held = cta
   .replace("bg-rose", "bg-navy")
   .replace("hover:bg-[#9c2650]", "hover:bg-navy/90");
@@ -314,7 +314,7 @@ export function PayForm() {
             {busy && step === 1
               ? "Saving…"
               : step === 2
-                ? "✓ Seat held"
+                ? "✓ Details saved"
                 : "Hold my seat →"}
           </button>
         </div>
@@ -331,9 +331,6 @@ export function PayForm() {
           )}
           <section>
             <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose font-poppins text-[15px] text-white">
-                1
-              </span>
               Send {rs(WEBINAR.price)} to any account
             </p>
             <div className="mt-4 space-y-3">
@@ -354,9 +351,6 @@ export function PayForm() {
 
           <form onSubmit={submit} noValidate>
             <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose font-poppins text-[15px] text-white">
-                2
-              </span>
               Upload it and lock your seat
             </p>
 

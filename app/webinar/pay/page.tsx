@@ -108,21 +108,6 @@ export default function WebinarPay() {
 
         <main className="mx-auto max-w-[585px] px-5 pt-4">
           <PayForm />
-
-          {WEBINAR.ticketRefund && (
-            <div className="mt-8 flex items-start gap-4 rounded-2xl border-2 border-dashed border-rose/40 bg-white p-5">
-              <span className="text-[30px] leading-none" aria-hidden="true">
-                🛡️
-              </span>
-              <p className="text-[15px] leading-[23px] font-medium">
-                <strong className="block font-asap text-[19px]">
-                  Money-back promise
-                </strong>
-                Show up. If it wasn&apos;t worth {rs(WEBINAR.price)}, WhatsApp
-                us after the class and get every rupee back.
-              </p>
-            </div>
-          )}
         </main>
         <WhatsAppFloat low />
       </div>
