@@ -37,7 +37,7 @@ export function HoldTimer() {
   return (
     <div className="rounded-2xl border-2 border-rose/30 bg-blush px-4 py-3 text-center" role="timer" aria-live="off">
       <p className="text-[15px] font-semibold">
-        ⏳ Your seat is held for{" "}
+        Hurry up ⏳ Your seat is held for{" "}
         <span className="font-asap text-[22px] font-extrabold text-rose tabular-nums">
           {mm}:{ss}
         </span>
