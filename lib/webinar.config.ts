@@ -20,8 +20,8 @@ export const WEBINAR = {
   /** Shown in the hero chip, the link preview and the terms. Zoom Pro holds 100 people; add Large Meetings for more. */
   platform: "Live on Zoom",
 
-  /** Raised from Rs 499 (early-bird) to Rs 999 on 21 Dec 2026. */
-  price: 999,
+  /** Early-bird. Tested Rs 999 on 21-22 Dec: payments fell from ~24% to ~5% of form fills, so back to 499 on 22 Dec. */
+  price: 499,
   /** Shown struck through while `price` is lower (early-bird). Equal to `price`: no strike, no "Early-bird" anywhere. */
   regularPrice: 999,
   earlyBirdSeats: 50,
