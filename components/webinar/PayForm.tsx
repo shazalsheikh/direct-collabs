@@ -426,11 +426,11 @@ export function PayForm() {
               )}
               <p className="space-y-0.5 text-center text-[13px] font-medium text-navy/75">
                 <span className="block">
-                  🔥 Limited seats. Creators are booking now.
+                  ✅ Creators have already booked their seats
                 </span>
                 {WEBINAR.ticketRefund && (
                   <span className="block">
-                    🛡️ Money back if it&apos;s not worth it
+                    🛡️ Join the class. Not worth it? Full {rs(WEBINAR.price)} back. No questions.
                   </span>
                 )}
               </p>
