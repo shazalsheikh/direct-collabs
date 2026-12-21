@@ -5,9 +5,20 @@ import { PayForm } from "@/components/webinar/PayForm";
 import { ViewTracker } from "@/components/webinar/ViewTracker";
 import { WebinarFooter } from "@/components/webinar/WebinarFooter";
 import { SeatsLeft } from "@/components/webinar/SeatsLeft";
-import { COVER } from "@/components/webinar/content";
 import { asap, poppins } from "@/components/webinar/fonts";
 import { PayBack, PayStepProvider } from "@/components/webinar/PayStep";
+
+/** The pay-page roadmap: the class step by step, in plain words. */
+const ROADMAP = [
+  { t: "Why brands ignore you", d: "It's not your followers. You'll see what really stops them." },
+  { t: "Let brands message you first", d: "No more DMing brands. See real DMs our creators got, live on screen." },
+  { t: "Know your price", d: "What Pakistani brands pay creators, and what to charge so they say yes." },
+  { t: "Close the deal yourself", d: "No agency. No cut, no commission. You keep 100% of every deal." },
+  {
+    t: "Ask me anything, live",
+    d: WEBINAR.ticketRefund ? "Live Q&A. Not worth it? Full money back." : "Live Q&A at the end.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Lock your seat",
@@ -79,25 +90,34 @@ export default function WebinarPay() {
                 </div>
               </div>
 
-              <ul className="mt-3 space-y-1.5 border-t border-rose/15 pt-3 text-[13px] leading-[18px] font-medium">
-                {[
-                  COVER[0],
-                  COVER[3],
-                  COVER[4],
-                  COVER[5],
-                  "Live Q&A. Ask me anything",
-                  ...(WEBINAR.ticketRefund
-                    ? ["Money back if it's not worth it"]
-                    : []),
-                ].map((c) => (
-                  <li key={c} className="flex gap-2">
-                    <span className="font-bold text-rose" aria-hidden="true">
-                      ✓
-                    </span>
-                    {c}
-                  </li>
-                ))}
-              </ul>
+              {/* The class as a roadmap: what they walk away with, step by step. */}
+              <div className="mt-3 border-t border-rose/15 pt-3">
+                <p className="text-[11px] font-bold tracking-[1.2px] text-rose uppercase">
+                  Your roadmap in the class
+                </p>
+                <p className="mt-0.5 text-[13px] font-semibold text-navy/80">
+                  A strategy most creators in Pakistan have never seen
+                </p>
+                <ol className="mt-3">
+                  {ROADMAP.map((s, i) => (
+                    <li key={s.t} className="relative flex gap-3 pb-3 last:pb-0">
+                      {i < ROADMAP.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-6 bottom-0 left-[11px] w-0.5 bg-rose/20"
+                        />
+                      )}
+                      <span className="relative flex size-6 shrink-0 items-center justify-center rounded-full bg-rose text-[12px] font-bold text-white">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 pt-0.5">
+                        <p className="text-[14px] leading-[19px] font-bold">{s.t}</p>
+                        <p className="mt-0.5 text-[13px] leading-[18px] text-navy/70">{s.d}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
             <SeatsLeft className="mt-2 text-center text-[13px] text-muted" />
           </div>
