@@ -7,6 +7,7 @@ import { rs } from "@/lib/format";
 import { readAttribution } from "@/lib/attribution";
 import { whatsappLink } from "@/lib/site.config";
 import { track } from "@/lib/track";
+import { HoldTimer } from "./HoldTimer";
 import { saveHold, usePayStep, type Who } from "./PayStep";
 
 type Errors = Partial<
@@ -315,6 +316,7 @@ export function PayForm() {
 
       {step === 2 && (
         <div id="pay-now" className="scroll-mt-4 space-y-8">
+          {!already && <HoldTimer />}
           {already && (
             <p className="rounded-2xl bg-blush px-4 py-3 text-[14px] font-medium">
               You&apos;ve already sent us a screenshot with this number. Check

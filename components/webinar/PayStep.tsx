@@ -35,14 +35,20 @@ export function readHold(): Who | null {
   return null;
 }
 
-/** True if "Hold my seat" was tapped on this phone in the last 3 hours (and no screenshot uploaded since). */
-function heldRecently() {
+/** When "Hold my seat" was last tapped on this phone (ms), or null. Cleared after a successful upload. */
+export function heldAt(): number | null {
   try {
     const at = JSON.parse(localStorage.getItem(HOLD_KEY) || "null")?.at;
-    return typeof at === "number" && Date.now() - at < 3 * 3600_000;
+    return typeof at === "number" ? at : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** True if "Hold my seat" was tapped on this phone in the last 3 hours (and no screenshot uploaded since). */
+function heldRecently() {
+  const at = heldAt();
+  return at !== null && Date.now() - at < 3 * 3600_000;
 }
 
 export function saveHold(w: Who | null) {
