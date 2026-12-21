@@ -426,7 +426,7 @@ export function PayForm() {
               )}
               <p className="space-y-0.5 text-center text-[13px] font-medium text-navy/75">
                 <span className="block">
-                  ✅ Creators have already booked their seats
+                  ✅ Creators and influencers have already booked and joined the WhatsApp group
                 </span>
                 {WEBINAR.ticketRefund && (
                   <span className="block">
