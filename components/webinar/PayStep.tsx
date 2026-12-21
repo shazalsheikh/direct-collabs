@@ -35,6 +35,16 @@ export function readHold(): Who | null {
   return null;
 }
 
+/** True if "Hold my seat" was tapped on this phone in the last 3 hours (and no screenshot uploaded since). */
+function heldRecently() {
+  try {
+    const at = JSON.parse(localStorage.getItem(HOLD_KEY) || "null")?.at;
+    return typeof at === "number" && Date.now() - at < 3 * 3600_000;
+  } catch {
+    return false;
+  }
+}
+
 export function saveHold(w: Who | null) {
   try {
     if (w)
@@ -59,10 +69,14 @@ export function PayStepProvider({ children }: { children: React.ReactNode }) {
   const [who, setWho] = useState<Who | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
   // Read after hydration: the page is static, so the server can't know what's saved on this phone.
-  // Saved details fill the form in; the payment section still opens only on "Hold my seat".
+  // Saved details fill the form in. If they held a seat in the last 3 hours (most likely they went to
+  // JazzCash or their bank app and the browser reloaded), the payment section opens again right away.
   useEffect(() => {
     const h = readHold();
-    if (h) queueMicrotask(() => setWho(h));
+    if (h) queueMicrotask(() => {
+      setWho(h);
+      if (heldRecently()) setStep(2);
+    });
   }, []);
   const go = (next: 1 | 2, w?: Who | null) => {
     if (w !== undefined) setWho(w);

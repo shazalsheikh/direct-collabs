@@ -36,6 +36,11 @@ const PROMPT =
 
 let client: Anthropic | null = null;
 
+/** Today's date in Pakistan (UTC+5). Plain UTC is still "yesterday" from midnight to 5 AM PKT. */
+function pktToday() {
+  return new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
+}
+
 export async function readReceipt(bytes: ArrayBuffer, mediaType: string): Promise<ReceiptRead | null> {
   if (!process.env.ANTHROPIC_API_KEY) return null;
   client ??= new Anthropic({ timeout: 30_000, maxRetries: 1 });
@@ -53,7 +58,7 @@ export async function readReceipt(bytes: ArrayBuffer, mediaType: string): Promis
       fallbacks: "default",
       // Reading a receipt is simple extraction: low effort keeps the wait short.
       output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      messages: [{ role: "user", content: [file, { type: "text", text: `${PROMPT} Today is ${new Date().toISOString().slice(0, 10)} (PKT); a date today or in the last few days is normal.` }] }],
+      messages: [{ role: "user", content: [file, { type: "text", text: `${PROMPT} Today is ${pktToday()} (PKT); a date today or in the last few days is normal. Never mark looks_edited because of the date alone.` }] }],
     });
     if (res.stop_reason !== "end_turn") return null;
     const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
