@@ -1,4 +1,4 @@
-import { WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 
 /**
@@ -9,12 +9,12 @@ import { rs } from "@/lib/format";
 export function SeatsLeft({ className = "", strike = false }: { className?: string; strike?: boolean }) {
   return (
     <p className={className}>
-      {strike && (
+      {strike && EARLY_BIRD && (
         <>
           <s>{rs(WEBINAR.regularPrice)}</s> ·{" "}
         </>
       )}
-      Early-bird price · <strong className="text-rose">Limited seats</strong>
+      {EARLY_BIRD && "Early-bird price · "}<strong className="text-rose">Limited seats</strong>
     </p>
   );
 }

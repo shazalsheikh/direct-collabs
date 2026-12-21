@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
 
 export const alt = "Live webinar: How to get brands to DM you for paid collabs";
 export const size = { width: 1200, height: 630 };
@@ -62,7 +62,7 @@ export default function OpengraphImage() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 30px", borderRadius: 50, background: ROSE, color: "#fff", fontSize: 34, fontWeight: 800 }}>
             Rs {WEBINAR.price}
-            <span style={{ fontSize: 24, opacity: 0.7, textDecoration: "line-through" }}>Rs {WEBINAR.regularPrice}</span>
+            {EARLY_BIRD && <span style={{ fontSize: 24, opacity: 0.7, textDecoration: "line-through" }}>Rs {WEBINAR.regularPrice}</span>}
           </div>
         </div>
       </div>

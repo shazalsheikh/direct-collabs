@@ -2,7 +2,7 @@
  * Rules for a webinar payment screenshot. Pure: no network, no database, so it can be tested on its own.
  *
  * Three outcomes:
- *  - pass:   clearly paid to us (number digits or "Shazal" name), Rs 499-500, successful, has a transaction ID,
+ *  - pass:   clearly paid to us (number digits or "Shazal" name), the ticket price (or 1 more), successful, has a transaction ID,
  *            last 3 days, not used before. Seat is verified automatically.
  *  - review: looks genuine but something is missing or odd (no transaction ID printed, status not shown,
  *            name right but a different-looking account, receiver not shown). The buyer goes through like

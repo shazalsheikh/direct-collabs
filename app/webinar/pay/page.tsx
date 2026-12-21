@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { PayForm } from "@/components/webinar/PayForm";
 import { ViewTracker } from "@/components/webinar/ViewTracker";
@@ -66,12 +66,16 @@ export default function WebinarPay() {
                   <p className="font-asap text-[28px] leading-none font-extrabold">
                     {rs(WEBINAR.price)}
                   </p>
-                  <s className="mt-1 block font-asap text-[15px] font-bold text-muted">
-                    {rs(WEBINAR.regularPrice)}
-                  </s>
-                  <p className="mt-1 text-[10px] font-bold tracking-[1px] text-rose uppercase">
-                    Early-bird
-                  </p>
+                  {EARLY_BIRD && (
+                    <>
+                      <s className="mt-1 block font-asap text-[15px] font-bold text-muted">
+                        {rs(WEBINAR.regularPrice)}
+                      </s>
+                      <p className="mt-1 text-[10px] font-bold tracking-[1px] text-rose uppercase">
+                        Early-bird
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
 

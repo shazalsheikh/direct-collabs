@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 
 /**
@@ -37,7 +37,8 @@ export function StickyCta() {
       <div className="mx-auto flex max-w-[585px] items-center justify-between gap-3">
         <div className="leading-tight">
           <p className="font-asap text-[20px] font-extrabold">
-            {rs(WEBINAR.price)} <s className="text-[14px] font-bold text-muted">{rs(WEBINAR.regularPrice)}</s>
+            {rs(WEBINAR.price)}{" "}
+            {EARLY_BIRD && <s className="text-[14px] font-bold text-muted">{rs(WEBINAR.regularPrice)}</s>}
           </p>
           <p className="text-[12px] text-muted">
             {WEBINAR.dateShort} · {WEBINAR.timeLabel.replace(" (PKT)", "")}

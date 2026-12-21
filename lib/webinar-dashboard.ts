@@ -37,6 +37,8 @@ export type Dashboard = {
   prev: Totals | null;
   days: DashDay[];
   seatsLeft: number | null;
+  /** Every registration that wasn't rejected (holds included), same rule as seatsLeft. */
+  seatsTaken: number | null;
   ads: null | {
     currency: string;
     taxRate: number;
@@ -100,7 +102,7 @@ export async function loadDashboard(sp: Record<string, string | string[] | undef
   }
 
   const client = db();
-  const base: Dashboard = { configured: !!client, preset, source, from, to, prevFrom: null, prevTo: null, cur: totals([]), prev: null, days: [], seatsLeft: null, ads: null };
+  const base: Dashboard = { configured: !!client, preset, source, from, to, prevFrom: null, prevTo: null, cur: totals([]), prev: null, days: [], seatsLeft: null, seatsTaken: null, ads: null };
   if (!client) return base;
 
   // All time starts at the first registration.
@@ -161,6 +163,7 @@ export async function loadDashboard(sp: Record<string, string | string[] | undef
     prev: inPrev ? totals(inPrev) : null,
     days,
     seatsLeft: seatsTaken === null ? null : Math.max(0, WEBINAR.earlyBirdSeats - seatsTaken),
+    seatsTaken,
     ads: ads
       ? {
           currency: ads.currency,

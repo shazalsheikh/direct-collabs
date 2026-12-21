@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { PRESETS, type Dashboard, type DashDay } from "@/lib/webinar-dashboard";
-import { WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { DashFilters } from "./DashFilters";
 
@@ -202,9 +202,15 @@ export function WebinarDashboard({ d }: { d: Dashboard }) {
           sub={cur.toVerify ? `${rs(cur.toVerifyValue)} waiting · check below` : "All checked"}
         />
         <Tile
-          label="Early-bird left"
-          value={d.seatsLeft === null ? "–" : `${d.seatsLeft}`}
-          sub={d.seatsLeft === 0 ? <span className="font-semibold text-[#c0392b]">Sold out: raise price to {rs(WEBINAR.regularPrice)}</span> : `of ${WEBINAR.earlyBirdSeats} at ${rs(WEBINAR.price)}`}
+          label={EARLY_BIRD ? "Early-bird left" : "Seats taken"}
+          value={EARLY_BIRD ? (d.seatsLeft === null ? "–" : `${d.seatsLeft}`) : d.seatsTaken === null ? "–" : `${d.seatsTaken}`}
+          sub={
+            !EARLY_BIRD
+              ? `Price now ${rs(WEBINAR.price)}`
+              : d.seatsLeft === 0
+                ? <span className="font-semibold text-[#c0392b]">Sold out: raise price to {rs(WEBINAR.regularPrice)}</span>
+                : `of ${WEBINAR.earlyBirdSeats} at ${rs(WEBINAR.price)}`
+          }
         />
       </div>
 

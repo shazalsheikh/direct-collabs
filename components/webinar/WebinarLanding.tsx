@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { SITE } from "@/lib/site.config";
 import { ViewTracker } from "./ViewTracker";
@@ -297,7 +297,8 @@ export function WebinarLanding() {
           </div>
           <div className="border-t border-rose/15 bg-[#fff6f8] px-5 py-6 text-center sm:px-7">
             <p className="font-asap text-[44px] leading-none font-extrabold">
-              {rs(WEBINAR.price)} <s className="text-[24px] font-bold text-muted">{rs(WEBINAR.regularPrice)}</s>
+              {rs(WEBINAR.price)}{" "}
+              {EARLY_BIRD && <s className="text-[24px] font-bold text-muted">{rs(WEBINAR.regularPrice)}</s>}
             </p>
             <p className="mt-2 text-[15px] font-semibold text-navy/70">Less than one pizza.</p>
             <Book strike={false} />

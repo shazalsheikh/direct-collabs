@@ -20,14 +20,15 @@ export const WEBINAR = {
   /** Shown in the hero chip, the link preview and the terms. Zoom Pro holds 100 people; add Large Meetings for more. */
   platform: "Live on Zoom",
 
-  price: 499,
-  /** Shown struck through. The real price once the early-bird seats are gone: raise `price` to this by hand. */
+  /** Raised from Rs 499 (early-bird) to Rs 999 on 21 Dec 2026. */
+  price: 999,
+  /** Shown struck through while `price` is lower (early-bird). Equal to `price`: no strike, no "Early-bird" anywhere. */
   regularPrice: 999,
   earlyBirdSeats: 50,
 
-  /** Your Rs 499 is taken off the DirectCollabs service fee if you join after the webinar. */
+  /** The ticket price is taken off the DirectCollabs service fee if you join after the webinar. */
   creditTowardService: true,
-  /** "Show up. If it wasn't worth Rs 499, WhatsApp me and get it back." Set false to hide the line everywhere. */
+  /** "Show up. If it wasn't worth it, WhatsApp me and get it back." Set false to hide the line everywhere. */
   ticketRefund: true,
 
   /**
@@ -36,6 +37,9 @@ export const WEBINAR = {
    */
   groupLink: "https://chat.whatsapp.com/BU4mat7aA59K598nfnpCYR",
 };
+
+/** True while the ticket sells below the regular price: shows the struck-through price and "Early-bird". */
+export const EARLY_BIRD = WEBINAR.regularPrice > WEBINAR.price;
 
 /** Payment accounts shown on /webinar/pay, each with a Copy button. */
 export const WEBINAR_PAY = [

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, H, UL, Contact } from "@/components/legal/LegalPage";
 import { SITE } from "@/lib/site.config";
-import { WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Terms", description: "Terms of use for DirectCollabs.", alternates: { canonical: "/terms" } };
@@ -22,7 +22,9 @@ export default function Terms() {
           The live webinar is on {WEBINAR.dateLabel} at {WEBINAR.timeLabel}, for about {WEBINAR.minutes} minutes, live on Zoom.
         </li>
         <li>
-          The ticket costs {rs(WEBINAR.price)} for a limited number of early-bird seats. After that it costs {rs(WEBINAR.regularPrice)}.
+          {EARLY_BIRD
+            ? <>The ticket costs {rs(WEBINAR.price)} for a limited number of early-bird seats. After that it costs {rs(WEBINAR.regularPrice)}.</>
+            : <>The ticket costs {rs(WEBINAR.price)}.</>}
         </li>
         <li>You pay by JazzCash, Easypaisa or bank transfer and upload the payment screenshot on this website.</li>
         <li>Your seat is confirmed after we match your screenshot with the payment. Then we add you to the WhatsApp group, where we share the Zoom link.</li>

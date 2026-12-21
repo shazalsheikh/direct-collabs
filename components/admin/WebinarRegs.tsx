@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { WebinarReg } from "@/lib/webinar";
-import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
+import { EARLY_BIRD, WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { waSend } from "@/lib/site.config";
 
@@ -203,7 +203,7 @@ function HoldRow({ r }: { r: WebinarReg }) {
     `You started booking${startedWhen(r.created_at)} but didn't finish.`,
     `Imagine opening Instagram and a brand has messaged YOU:\n"Love your content! We want a paid collab. What's your rate?"`,
     `No more DMing brands. No more "seen". No more barter.\nOn Sunday, I'll show you exactly how.`,
-    `📅 ${WEBINAR.dateShort} · 8:30 PM · Live on Zoom\n💰 ${rs(WEBINAR.price)} (normally ${rs(WEBINAR.regularPrice)})${WEBINAR.ticketRefund ? "\n🛡️ Not worth it? Full money back." : ""}`,
+    `📅 ${WEBINAR.dateShort} · 8:30 PM · Live on Zoom\n💰 ${rs(WEBINAR.price)}${EARLY_BIRD ? ` (normally ${rs(WEBINAR.regularPrice)})` : ""}${WEBINAR.ticketRefund ? "\n🛡️ Not worth it? Full money back." : ""}`,
     `Send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and send the screenshot here.`,
     `I'll add you to the group right away.`,
   ].join("\n\n");
