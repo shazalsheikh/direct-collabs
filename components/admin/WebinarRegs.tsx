@@ -6,6 +6,7 @@ import type { WebinarReg } from "@/lib/webinar";
 import { EARLY_BIRD, WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { waSend } from "@/lib/site.config";
+import { HoldAlerts, markCalled, useCalled } from "./HoldAlerts";
 
 /**
  * Paid webinar seats for the current webinar, newest first, in tabs: To verify / Verified / Rejected / All.
@@ -51,6 +52,7 @@ export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
           <span className="ml-2 text-[14px] text-muted">{uploads.length} uploads</span>
         </p>
       </div>
+      <HoldAlerts holds={mine.filter((r) => tabOf(r) === "hold")} />
       <div className="mt-3 flex gap-1 overflow-x-auto rounded-full border border-rose/20 bg-white p-1 text-[14px] font-semibold">
         {(
           [
@@ -208,6 +210,7 @@ function HoldRow({ r }: { r: WebinarReg }) {
     `I'll add you to the group right away.`,
   ].join("\n\n");
   const wa = waSend(msg, r.whatsapp);
+  const called = useCalled().has(r.id);
 
   async function set(next: "Contacted" | "Not a fit") {
     const prev = status;
@@ -235,7 +238,15 @@ function HoldRow({ r }: { r: WebinarReg }) {
       <p className={`mt-2 inline-flex rounded-md px-2 py-0.5 text-[12px] font-semibold ${status === "Contacted" ? "bg-[#2f7d4f]/10 text-[#2f7d4f]" : "bg-[#b7791f]/10 text-[#b7791f]"}`}>
         {status === "Contacted" ? "Reminder sent" : "Didn't pay yet"}
       </p>
+      {called && <span className="mt-2 ml-1.5 inline-flex rounded-md bg-[#2f7d4f]/10 px-2 py-0.5 text-[12px] font-semibold text-[#2f7d4f]">📞 Called</span>}
       <div className="mt-3 flex flex-wrap gap-2">
+        <a
+          href={`tel:+${r.whatsapp}`}
+          onClick={() => markCalled(r.id)}
+          className="inline-flex min-h-10 items-center rounded-full bg-[#2f7d4f] px-4 text-sm font-semibold text-white"
+        >
+          📞 Call
+        </a>
         <a
           href={wa}
           target="_blank"
