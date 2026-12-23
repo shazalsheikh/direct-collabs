@@ -10,7 +10,8 @@ import { StickyCta } from "./StickyCta";
 import { WebinarFooter } from "./WebinarFooter";
 import { Inbox } from "./Inbox";
 import { asap, poppins } from "./fonts";
-import { BONUS, COVER, REQUESTS } from "./content";
+import { BONUS, COVER } from "./content";
+import { CreatorChips, RequestCards } from "./Proof";
 
 /**
  * The webinar sales page (homepage). Creative idea: "the inbox".
@@ -250,33 +251,8 @@ export function WebinarLanding() {
       <Section tint>
         <H2 pink="looks like">This is what it</H2>
         <p className="mt-4 text-[17px] leading-[25px] font-medium text-navy/75">Real requests that reached a creator once brands could see her. Contact details blurred.</p>
-        <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-          {REQUESTS.map((r) => (
-            <figure key={r.src} className={`w-[72%] shrink-0 snap-center overflow-hidden sm:w-auto ${card}`}>
-              <Image src={r.src} alt={`Brand request: ${r.brand}, budget ${r.budget}`} width={540} height={820} unoptimized loading="lazy" className="h-auto w-full" />
-              <figcaption className="px-3 py-2.5 text-left text-[13px] leading-tight">
-                <span className="block font-bold">{r.brand}</span>
-                <span className="font-semibold text-rose">Budget {r.budget}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <p className="mt-10 text-[12px] font-bold tracking-[1.5px] text-muted uppercase">Creators we work with</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          {[
-            ["Laraib Masood", "laraib_masood", "/creators/laraib.jpg", "106K"],
-            ["Huda Khan", "by.hudakhan", "/creators/huda.jpg", "83.8K"],
-            ["Fatima", "by.fatimakhaan", "/creators/fatima.jpg", "44.9K"],
-          ].map(([n, h, p, f]) => (
-            <a key={h} href={`https://instagram.com/${h}`} target="_blank" rel="noopener" className={`flex items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 ${card}`}>
-              <Image src={p} alt={n} width={64} height={64} className="h-9 w-9 rounded-full object-cover" />
-              <span className="text-left text-[13px] leading-tight">
-                <span className="block font-semibold">{n}</span>
-                <span className="text-muted">{f} followers</span>
-              </span>
-            </a>
-          ))}
-        </div>
+        <RequestCards />
+        <CreatorChips />
       </Section>
 
       {/* 6. OFFER: what you get, bonus, price, guarantee, all in one card */}

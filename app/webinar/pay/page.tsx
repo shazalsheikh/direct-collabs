@@ -7,6 +7,7 @@ import { WebinarFooter } from "@/components/webinar/WebinarFooter";
 import { SeatsLeft } from "@/components/webinar/SeatsLeft";
 import { asap, poppins } from "@/components/webinar/fonts";
 import { PayBack, PayStepProvider } from "@/components/webinar/PayStep";
+import { CreatorChips, RequestCards } from "@/components/webinar/Proof";
 
 /** The pay-page roadmap: the class step by step, in plain words. */
 const ROADMAP = [
@@ -126,6 +127,20 @@ export default function WebinarPay() {
         <main className="mx-auto max-w-[585px] px-5 pt-4 pb-16">
           <PayForm />
         </main>
+
+        {/* Proof for anyone still unsure: below the form, so it never pushes the pay steps down. */}
+        <section className="bg-blush/40 py-12">
+          <div className="mx-auto max-w-[585px] px-5 text-center">
+            <h2 className="font-asap text-[26px] leading-[32px] font-extrabold tracking-[-0.3px]">
+              This is what it <span className="text-rose">looks like</span>
+            </h2>
+            <p className="mt-3 text-[15px] leading-[22px] font-medium text-navy/75">
+              Real requests that reached a creator once brands could see her. Contact details blurred.
+            </p>
+            <RequestCards />
+            <CreatorChips />
+          </div>
+        </section>
         <WebinarFooter className="pb-12" />
       </div>
     </PayStepProvider>
