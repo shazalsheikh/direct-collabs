@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, NOT_HAPPY, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { PayForm } from "@/components/webinar/PayForm";
 import { ViewTracker } from "@/components/webinar/ViewTracker";
@@ -17,7 +17,11 @@ const ROADMAP = [
   { t: "Close the deal yourself", d: "No agency. No cut, no commission. You keep 100% of every deal." },
   {
     t: "Ask me anything, live",
-    d: WEBINAR.ticketRefund ? "Live Q&A. Not worth it? Full money back." : "Live Q&A at the end.",
+    d: WEBINAR.ticketRefund
+      ? "Live Q&A. Not worth it? Full money back."
+      : NOT_HAPPY
+        ? "Live Q&A. Not happy? Join the next webinar free."
+        : "Live Q&A at the end.",
   },
 ];
 

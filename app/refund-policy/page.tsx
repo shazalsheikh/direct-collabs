@@ -22,8 +22,11 @@ export default function RefundPolicy() {
         </UL>
       ) : (
         <p>
-          Webinar tickets bought from 25 December 2026 are not refundable. Tickets bought before that keep the money-back promise
-          they were sold with: attend the live session, and if it wasn&apos;t worth it, WhatsApp us within 7 days after it.
+          Webinar tickets bought from 25 December 2026 are not refundable.
+          {WEBINAR.nextWebinarFree &&
+            " Instead: attend the live session, and if you're not happy with it, WhatsApp us within 7 days and join the next webinar free."}{" "}
+          Tickets bought before 25 December keep the money-back promise they were sold with: attend the live session, and if it
+          wasn&apos;t worth it, WhatsApp us within 7 days after it.
         </p>
       )}
 

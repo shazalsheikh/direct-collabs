@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
+import { NOT_HAPPY, WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { readAttribution } from "@/lib/attribution";
 import { whatsappLink } from "@/lib/site.config";
@@ -433,6 +433,7 @@ export function PayForm() {
                     🛡️ Join the class. Not worth it? Full {rs(WEBINAR.price)} back. No questions.
                   </span>
                 )}
+                {!WEBINAR.ticketRefund && NOT_HAPPY && <span className="block">{NOT_HAPPY}</span>}
               </p>
               {/* Two lines: the action, then what happens next (step 3 of 3). */}
               <button

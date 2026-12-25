@@ -33,6 +33,8 @@ export const WEBINAR = {
    * true shows it again everywhere. Tickets bought before 25 Dec keep the promise (see /refund-policy).
    */
   ticketRefund: false,
+  /** Replaces the refund (25 Dec 2026): "Not happy? Join the next webinar free." No money back. */
+  nextWebinarFree: true,
 
   /**
    * Where confirmed attendees go. Paste the WhatsApp group invite link here (https://chat.whatsapp.com/...).
@@ -43,6 +45,9 @@ export const WEBINAR = {
 
 /** True while the ticket sells below the regular price: shows the struck-through price and "Early-bird". */
 export const EARLY_BIRD = WEBINAR.regularPrice > WEBINAR.price;
+
+/** The not-happy promise used on the landing page, pay page and admin reminder (with its emoji). Null hides it everywhere. */
+export const NOT_HAPPY = WEBINAR.nextWebinarFree ? "🔁 Not happy? Join the next webinar free." : null;
 
 /** Payment accounts shown on /webinar/pay, each with a Copy button. */
 export const WEBINAR_PAY = [

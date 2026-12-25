@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
+import { EARLY_BIRD, NOT_HAPPY, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { SITE } from "@/lib/site.config";
 import { ViewTracker } from "./ViewTracker";
@@ -134,7 +134,7 @@ const STEPS: [string, string][] = [
 const FAQ: [string, string][] = [
   [
     "Is this a scam?",
-    `Fair question. It's live, my face is on camera, and you can ask me anything.${WEBINAR.ticketRefund ? ` If you show up and feel it wasn't worth ${rs(WEBINAR.price)}, WhatsApp me and I'll send it back.` : ""}`,
+    `Fair question. It's live, my face is on camera, and you can ask me anything.${WEBINAR.ticketRefund ? ` If you show up and feel it wasn't worth ${rs(WEBINAR.price)}, WhatsApp me and I'll send it back.` : NOT_HAPPY ? " Not happy after the class? Join the next webinar free." : ""}`,
   ],
   ["Will you give me brand collabs?", "No. We're not an agency. I'll show you how brand owners find you and message you directly. You make the deal and keep 100%."],
   ["How many followers do I need?", "No magic number. Creators with 5k to 50k followers get paid collabs all the time. Brands care if your content sells."],
@@ -189,6 +189,7 @@ export function WebinarLanding() {
 
           <Book withPrice />
           {WEBINAR.ticketRefund && <p className="mt-1.5 text-[13px] font-semibold text-navy/70">🛡️ Not worth it? Full money back.</p>}
+          {!WEBINAR.ticketRefund && NOT_HAPPY && <p className="mt-1.5 text-[13px] font-semibold text-navy/70">{NOT_HAPPY}</p>}
 
           <Inbox />
         </div>
@@ -288,6 +289,17 @@ export function WebinarLanding() {
             <p className="text-[16px] leading-[24px] font-medium">
               <strong className="block font-asap text-[20px]">Money-back promise</strong>
               Show up. If it wasn&apos;t worth {rs(WEBINAR.price)}, WhatsApp me after the class. You get every rupee back. No questions.
+            </p>
+          </div>
+        )}
+        {!WEBINAR.ticketRefund && NOT_HAPPY && (
+          <div className="mt-6 flex items-start gap-4 rounded-2xl border-2 border-dashed border-rose/40 bg-white p-5 text-left">
+            <span className="text-[34px] leading-none" aria-hidden="true">
+              🔁
+            </span>
+            <p className="text-[16px] leading-[24px] font-medium">
+              <strong className="block font-asap text-[20px]">Not happy? Next webinar free.</strong>
+              Show up. If it wasn&apos;t worth it, WhatsApp me after the class and join the next webinar free.
             </p>
           </div>
         )}
