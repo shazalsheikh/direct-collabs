@@ -28,8 +28,11 @@ export const WEBINAR = {
 
   /** The ticket price is taken off the DirectCollabs service fee if you join after the webinar. */
   creditTowardService: true,
-  /** "Show up. If it wasn't worth it, WhatsApp me and get it back." Set false to hide the line everywhere. */
-  ticketRefund: true,
+  /**
+   * Money-back promise ("Not worth it? Full money back."). Removed from the site on 25 Dec 2026.
+   * true shows it again everywhere. Tickets bought before 25 Dec keep the promise (see /refund-policy).
+   */
+  ticketRefund: false,
 
   /**
    * Where confirmed attendees go. Paste the WhatsApp group invite link here (https://chat.whatsapp.com/...).

@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 /**
  * Steps 1 and 2 of 3 (details, then pay + upload; step 3 is joining the group on the thank-you page). Built for someone who has never paid online for a class:
  * progress bar -> what she's buying (one small card) -> send money (with "how to send" help)
- * -> upload + 3 fields -> the money-back promise -> a short "what you get" for anyone still unsure.
+ * -> upload + 3 fields -> a short "what you get" for anyone still unsure.
  * No countdown: "10 days left" says "no rush" at the moment of paying. The real urgency is the seat count.
  * The WhatsApp button stays here on purpose: this is where payment questions come up.
  */

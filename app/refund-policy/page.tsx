@@ -6,8 +6,7 @@ import { rs } from "@/lib/format";
 export const metadata: Metadata = { title: "Refund policy", description: "How refunds work at DirectCollabs.", alternates: { canonical: "/refund-policy" } };
 
 /**
- * Webinar refund rules. Matches the "Zero risk" promise on the landing and payment pages
- * (WEBINAR.ticketRefund in lib/webinar.config.ts). The old service guarantee page is in git tag service-page-v1.
+ * Webinar refund rules, driven by WEBINAR.ticketRefund in lib/webinar.config.ts (off since 25 Dec 2026). The old service guarantee page is in git tag service-page-v1.
  */
 export default function RefundPolicy() {
   const p = rs(WEBINAR.price);
@@ -22,7 +21,10 @@ export default function RefundPolicy() {
           <li>The refund is for people who attend the live session.</li>
         </UL>
       ) : (
-        <p>Webinar tickets are not refundable.</p>
+        <p>
+          Webinar tickets bought from 25 December 2026 are not refundable. Tickets bought before that keep the money-back promise
+          they were sold with: attend the live session, and if it wasn&apos;t worth it, WhatsApp us within 7 days after it.
+        </p>
       )}
 
       <H>If we can&apos;t match your payment</H>
