@@ -61,14 +61,22 @@ export default function WebinarThankYou() {
           The Zoom link and reminders go out here first.
         </p>
         {join && (
+          <p className="mt-3 text-[15px] font-bold text-[#1faa53]">
+            Tap the button to join{" "}
+            <span className="inline-block motion-safe:animate-bounce" aria-hidden="true">
+              👇
+            </span>
+          </p>
+        )}
+        {join && (
           <a
             href={join}
             target="_blank"
             rel="noopener"
-            className="mt-3 inline-flex w-full max-w-[335px] items-center justify-center rounded-[50px] bg-[#1faa53] px-6 py-4 font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(31,170,83,0.7)] active:scale-[0.98]"
+            className="mt-1.5 inline-flex w-full max-w-[335px] items-center justify-center rounded-[50px] bg-[#1faa53] px-6 py-4 font-sans text-[16px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(31,170,83,0.7)] active:scale-[0.98]"
           >
             {WEBINAR.groupLink
-              ? "Join the WhatsApp group"
+              ? "👉 Join the WhatsApp group"
               : "Message us on WhatsApp"}
           </a>
         )}
