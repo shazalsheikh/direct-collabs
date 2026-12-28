@@ -208,7 +208,7 @@ export function WebinarDashboard({ d }: { d: Dashboard }) {
             !EARLY_BIRD
               ? `Price now ${rs(WEBINAR.price)}`
               : d.seatsLeft === 0
-                ? <span className="font-semibold text-[#c0392b]">Sold out: raise price to {rs(WEBINAR.regularPrice)}</span>
+                ? <span className="font-semibold text-[#c0392b]">Sold out: price is now {rs(WEBINAR.regularPrice)} (automatic)</span>
                 : `of ${WEBINAR.earlyBirdSeats} at ${rs(WEBINAR.price)}`
           }
         />

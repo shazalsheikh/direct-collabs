@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { EARLY_BIRD, WEBINAR } from "@/lib/webinar.config";
-import { rs } from "@/lib/format";
+import { WEBINAR } from "@/lib/webinar.config";
+import { Price, Strike } from "./LivePrice";
 
 /**
  * Bottom bar with the one action, shown once the hero button has scrolled out of view
@@ -37,8 +37,8 @@ export function StickyCta() {
       <div className="mx-auto flex max-w-[585px] items-center justify-between gap-3">
         <div className="leading-tight">
           <p className="font-asap text-[20px] font-extrabold">
-            {rs(WEBINAR.price)}{" "}
-            {EARLY_BIRD && <s className="text-[14px] font-bold text-muted">{rs(WEBINAR.regularPrice)}</s>}
+            <Price />{" "}
+            <Strike className="text-[14px] font-bold text-muted" />
           </p>
           <p className="text-[12px] text-muted">
             {WEBINAR.dateShort} · {WEBINAR.timeLabel.replace(" (PKT)", "")}

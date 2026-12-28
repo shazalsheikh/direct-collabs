@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { DbUnavailable } from "./orders";
-import { WEBINAR } from "./webinar.config";
+import { EARLY_BIRD, WEBINAR } from "./webinar.config";
 
 /**
  * Webinar registrations live in the `applications` table (no migration needed):
@@ -38,6 +38,8 @@ export async function saveWebinarRegistration(r: {
   fbp: string | null;
   fbc: string | null;
   fbclid: string | null;
+  /** The ticket price when they uploaded (Rs 499 early-bird, or the regular price once it sold out). */
+  price: number;
 }): Promise<{ id: string }> {
   const client = db();
   if (!client) throw new DbUnavailable();
@@ -50,8 +52,8 @@ export async function saveWebinarRegistration(r: {
       instagram: r.instagram,
       followers: "", // column is NOT NULL; the webinar form no longer asks for followers
       rate: "Webinar ticket",
-      paid_status: `Paid ${WEBINAR.price}`,
-      utm: { ...r.utm, ...r.check, city: r.city, kind: "webinar", webinar: WEBINAR.id, receipt: path, amount: String(WEBINAR.price) },
+      paid_status: `Paid ${r.price}`,
+      utm: { ...r.utm, ...r.check, city: r.city, kind: "webinar", webinar: WEBINAR.id, receipt: path, amount: String(r.price) },
       fbp: r.fbp,
       fbc: r.fbc,
       fbclid: r.fbclid,
@@ -190,4 +192,17 @@ export async function countWebinarSeatsTaken(): Promise<number | null> {
     // Step-1 holds (no payment yet) never take a seat.
     .or("utm->>stage.is.null,utm->>stage.neq.hold");
   return error ? null : (count ?? 0);
+}
+
+/**
+ * The live price. Early-bird (WEBINAR.price) until WEBINAR.earlyBirdSeats seats are taken, then the
+ * regular price, automatically. `left` is null when there's no early-bird or the count can't be read;
+ * a failed count keeps the early-bird price, so a database hiccup never blocks or overcharges a sale.
+ */
+export async function earlyBirdState(): Promise<{ price: number; left: number | null }> {
+  if (!EARLY_BIRD) return { price: WEBINAR.price, left: null };
+  const taken = await countWebinarSeatsTaken();
+  if (taken === null) return { price: WEBINAR.price, left: null };
+  const left = Math.max(0, WEBINAR.earlyBirdSeats - taken);
+  return { price: left > 0 ? WEBINAR.price : WEBINAR.regularPrice, left };
 }

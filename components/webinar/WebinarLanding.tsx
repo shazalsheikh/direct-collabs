@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { EARLY_BIRD, NOT_HAPPY, WEBINAR } from "@/lib/webinar.config";
+import { NOT_HAPPY, WEBINAR } from "@/lib/webinar.config";
 import { rs } from "@/lib/format";
 import { SITE } from "@/lib/site.config";
 import { ViewTracker } from "./ViewTracker";
 import { SeatsLeft } from "./SeatsLeft";
+import { Price, Strike } from "./LivePrice";
 import { StickyCta } from "./StickyCta";
 import { WebinarFooter } from "./WebinarFooter";
 import { Inbox } from "./Inbox";
@@ -41,7 +42,7 @@ function Book({ withPrice = false, strike = true }: { withPrice?: boolean; strik
         data-cta
         className="inline-flex min-h-[58px] w-full max-w-[335px] items-center justify-center rounded-[50px] bg-rose px-6 font-sans text-[17px] font-extrabold text-white uppercase shadow-[0_14px_34px_-12px_rgba(184,50,95,0.65)] transition-[transform,background-color] hover:bg-[#9c2650] active:scale-[0.98]"
       >
-        {withPrice ? `Book my seat – ${rs(WEBINAR.price)}` : "Book my seat →"}
+        {withPrice ? <>Book my seat – <Price /></> : "Book my seat →"}
       </Link>
       <SeatsLeft className="mt-3 text-[13px] text-muted" strike={strike} />
     </div>
@@ -49,7 +50,7 @@ function Book({ withPrice = false, strike = true }: { withPrice?: boolean; strik
 }
 
 /** Headline with one part in pink. */
-function H2({ children, pink, after }: { children?: ReactNode; pink: string; after?: ReactNode }) {
+function H2({ children, pink, after }: { children?: ReactNode; pink: ReactNode; after?: ReactNode }) {
   return (
     <h2 className="font-asap text-[32px] leading-[38px] font-extrabold tracking-[-0.3px] sm:text-[48px] sm:leading-[56px]">
       {children} <span className="text-rose">{pink}</span>
@@ -138,7 +139,7 @@ const FAQ: [string, string][] = [
   ],
   ["Will you give me brand collabs?", "No. We're not an agency. I'll show you how brand owners find you and message you directly. You make the deal and keep 100%."],
   ["How many followers do I need?", "No magic number. Creators with 5k to 50k followers get paid collabs all the time. Brands care if your content sells."],
-  ["Will you sell something at the end?", `Yes, honestly. If you want us to do it for you, I'll tell you about our service at the end, and your ${rs(WEBINAR.price)} comes off it. Zero pressure.`],
+  ["Will you sell something at the end?", `Yes, honestly. If you want us to do it for you, I'll tell you about our service at the end, and your ticket price comes off it. Zero pressure.`],
   ["Do I have to turn my camera on?", "No. Camera off is fine. Just show up and listen."],
   ["What if I can't come live?", "Then don't book yet. There's no recording. The value is being there and asking your own question."],
   ["How do I pay?", "JazzCash, Easypaisa or bank transfer. Send the money, upload the screenshot, done. Takes 2 minutes."],
@@ -258,7 +259,7 @@ export function WebinarLanding() {
 
       {/* 6. OFFER: what you get, bonus, price, guarantee, all in one card */}
       <Section>
-        <H2 pink={rs(WEBINAR.price)}>Everything you get for</H2>
+        <H2 pink={<Price />}>Everything you get for</H2>
         <div className="mt-8 overflow-hidden rounded-[28px] border-2 border-rose/30 bg-white text-left shadow-[0_30px_60px_-34px_rgba(184,50,95,0.6)]">
           <ul className="space-y-3.5 p-5 sm:p-7">
             {COVER.map((c) => (
@@ -274,8 +275,8 @@ export function WebinarLanding() {
           </div>
           <div className="border-t border-rose/15 bg-[#fff6f8] px-5 py-6 text-center sm:px-7">
             <p className="font-asap text-[44px] leading-none font-extrabold">
-              {rs(WEBINAR.price)}{" "}
-              {EARLY_BIRD && <s className="text-[24px] font-bold text-muted">{rs(WEBINAR.regularPrice)}</s>}
+              <Price />{" "}
+              <Strike className="text-[24px] font-bold text-muted" />
             </p>
             <p className="mt-2 text-[15px] font-semibold text-navy/70">Less than one pizza.</p>
             <Book strike={false} />

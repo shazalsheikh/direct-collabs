@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { WebinarReg } from "@/lib/webinar";
-import { EARLY_BIRD, NOT_HAPPY, WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
+import { NOT_HAPPY, WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
+import { LivePriceProvider, useLivePrice } from "@/components/webinar/LivePrice";
 import { rs } from "@/lib/format";
 import { waSend } from "@/lib/site.config";
 import { HoldAlerts, markCalled, useCalled } from "./HoldAlerts";
@@ -38,6 +39,7 @@ export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
   const list = tab === "all" ? uploads : mine.filter((r) => tabOf(r) === tab);
 
   return (
+    <LivePriceProvider>
     <section className="mt-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="font-asap text-[24px] font-extrabold text-navy">
@@ -73,6 +75,7 @@ export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
         {list.map((r) => (r.utm?.stage === "hold" ? <HoldRow key={r.id} r={r} /> : <Row key={r.id} r={r} />))}
       </ul>
     </section>
+    </LivePriceProvider>
   );
 }
 
@@ -192,6 +195,7 @@ function HoldRow({ r }: { r: WebinarReg }) {
   const [pending, start] = useTransition();
   const first = r.name.split(" ")[0];
   const pay = WEBINAR_PAY[0];
+  const { price, earlyBird } = useLivePrice(); // the live price: Rs 999 once the early-bird has sold out
   // The one reminder message, word for word. Same for every lead (works for old and new holds); only the name fills in.
   // Wording is Shazal's own (29 Dec): short, simple, no day words, so it fits every hold.
   const msg = [
@@ -199,8 +203,8 @@ function HoldRow({ r }: { r: WebinarReg }) {
     `You started booking your seat for the webinar but didn't finish.`,
     `Right now every clothing, fashion and jewellery brand needs reels. Imagine those brands messaging YOU for a collab.`,
     `In the live class, I'll show you the exact strategy to make it happen.`,
-    `📅 ${WEBINAR.dateShort} · 8:30 PM · Live on Zoom\n💰 ${rs(WEBINAR.price)}${EARLY_BIRD ? ` (normally ${rs(WEBINAR.regularPrice)})` : ""}${WEBINAR.ticketRefund ? "\n🛡️ Not worth it? Full money back." : NOT_HAPPY ? `\n${NOT_HAPPY}` : ""}`,
-    `Send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and send the screenshot here.`,
+    `📅 ${WEBINAR.dateShort} · 8:30 PM · Live on Zoom\n💰 ${rs(price)}${earlyBird ? ` (normally ${rs(WEBINAR.regularPrice)})` : ""}${WEBINAR.ticketRefund ? "\n🛡️ Not worth it? Full money back." : NOT_HAPPY ? `\n${NOT_HAPPY}` : ""}`,
+    `Send ${rs(price)} to ${pay.method} ${pay.display} (${pay.title}) and send the screenshot here.`,
     `I'll add you to the group right away.`,
   ].join("\n\n");
   const wa = waSend(msg, r.whatsapp);

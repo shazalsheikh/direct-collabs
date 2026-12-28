@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WebinarLanding } from "@/components/webinar/WebinarLanding";
+import { LivePriceProvider } from "@/components/webinar/LivePrice";
 import { WEBINAR } from "@/lib/webinar.config";
 
 /*
@@ -14,5 +15,9 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <WebinarLanding />;
+  return (
+    <LivePriceProvider>
+      <WebinarLanding />
+    </LivePriceProvider>
+  );
 }

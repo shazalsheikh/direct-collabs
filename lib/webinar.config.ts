@@ -24,7 +24,12 @@ export const WEBINAR = {
   price: 499,
   /** Shown struck through while `price` is lower (early-bird). Equal to `price`: no strike, no "Early-bird" anywhere. */
   regularPrice: 999,
-  earlyBirdSeats: 50,
+  /**
+   * Total seats sold at the early-bird price. The site counts seats taken live and shows
+   * "Only N early-bird seats left"; at 0 every price switches to `regularPrice` by itself.
+   * 29 Dec 2026: set to seats taken at push time + 3 ("Only 3 left", then Rs 999). Raise it to open more.
+   */
+  earlyBirdSeats: 130,
 
   /** The ticket price is taken off the DirectCollabs service fee if you join after the webinar. */
   creditTowardService: true,

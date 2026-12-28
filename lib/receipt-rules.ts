@@ -30,6 +30,11 @@ export type Verdict =
 
 export type RuleConfig = {
   price: number;
+  /**
+   * Other amounts that are not wrong, just need a human look. Used after the early-bird sells out:
+   * someone who started at Rs 499 and pays 499 goes to "to verify" instead of being blocked.
+   */
+  reviewPrices?: number[];
   /** Lower-case words, any of which in the receiver name means it's us. */
   names: string[];
   /** Our accounts, digits only. Phone wallets start with 03. */
@@ -96,7 +101,9 @@ export function checkReceipt(
     return block("duplicate", `Transaction ID ${r.txn_id} already used`, "This payment has already been used for a seat. Upload your own payment screenshot.");
   if (r.status === "failed" || r.status === "pending")
     return block("wrong", `Payment ${r.status}`, "This payment isn't complete yet. Upload the screenshot once it says successful.");
-  if (r.amount != null && (r.amount < c.price || r.amount > c.price + 1))
+  const amt = r.amount;
+  const reviewAmt = amt != null && (c.reviewPrices ?? []).some((p) => amt >= p && amt <= p + 1);
+  if (r.amount != null && !reviewAmt && (r.amount < c.price || r.amount > c.price + 1))
     return block(
       "wrong",
       `Amount Rs ${r.amount}`,
@@ -126,6 +133,7 @@ export function checkReceipt(
   // Looks genuine but not certain: let them through, flag for a check by hand.
   const doubts: string[] = [];
   if (r.amount == null) doubts.push("amount not readable");
+  if (reviewAmt) doubts.push(`paid Rs ${r.amount}, early-bird price, after it sold out (now Rs ${c.price})`);
   if (!acctOk && !name) doubts.push("receiver not shown");
   if (acctWrong) doubts.push(`name matches but account reads "${r.receiver_account}"`);
   if (acctOk && name === false) doubts.push(`number matches but name reads "${r.receiver_name}"`);

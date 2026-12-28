@@ -8,6 +8,7 @@ import { readAttribution } from "@/lib/attribution";
 import { whatsappLink } from "@/lib/site.config";
 import { track } from "@/lib/track";
 import { HoldTimer } from "./HoldTimer";
+import { useLivePrice } from "./LivePrice";
 import { saveHold, usePayStep, type Who } from "./PayStep";
 
 type Errors = Partial<
@@ -103,6 +104,7 @@ const cta =
 export function PayForm() {
   const router = useRouter();
   const { who, step, go } = usePayStep();
+  const { price } = useLivePrice();
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -160,7 +162,7 @@ export function PayForm() {
     } catch {}
     track("Lead", {
       once: true,
-      value: WEBINAR.price,
+      value: price,
       contentName: `Webinar ${WEBINAR.id}`,
     });
     saveHold(w);
@@ -308,7 +310,7 @@ export function PayForm() {
           {/* Before the tap: say what comes next, so the page doesn't seem to end here. */}
           {step === 1 && (
             <p className="text-center text-[13px] text-muted">
-              Next: where to send {rs(WEBINAR.price)} ↓
+              Next: where to send {rs(price)} ↓
             </p>
           )}
         </div>
@@ -326,7 +328,7 @@ export function PayForm() {
           )}
           <section>
             <p className="flex items-center gap-3 font-asap text-[22px] leading-tight font-bold">
-              Send {rs(WEBINAR.price)} to any account
+              Send {rs(price)} to any account
             </p>
             <div className="mt-4 space-y-3">
               {WEBINAR_PAY.map((a) => (
@@ -430,7 +432,7 @@ export function PayForm() {
                 </span>
                 {WEBINAR.ticketRefund && (
                   <span className="block">
-                    🛡️ Join the class. Not worth it? Full {rs(WEBINAR.price)} back. No questions.
+                    🛡️ Join the class. Not worth it? Full {rs(price)} back. No questions.
                   </span>
                 )}
                 {!WEBINAR.ticketRefund && NOT_HAPPY && <span className="block">{NOT_HAPPY}</span>}

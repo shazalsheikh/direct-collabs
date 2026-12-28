@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { EARLY_BIRD, NOT_HAPPY, WEBINAR } from "@/lib/webinar.config";
-import { rs } from "@/lib/format";
+import { NOT_HAPPY, WEBINAR } from "@/lib/webinar.config";
 import { PayForm } from "@/components/webinar/PayForm";
 import { ViewTracker } from "@/components/webinar/ViewTracker";
 import { WebinarFooter } from "@/components/webinar/WebinarFooter";
 import { SeatsLeft } from "@/components/webinar/SeatsLeft";
+import { EarlyBirdLabel, LivePriceProvider, Price, Strike } from "@/components/webinar/LivePrice";
 import { asap, poppins } from "@/components/webinar/fonts";
 import { PayBack, PayStepProvider } from "@/components/webinar/PayStep";
 import { CreatorChips, RequestCards } from "@/components/webinar/Proof";
@@ -39,6 +39,7 @@ export const metadata: Metadata = {
  */
 export default function WebinarPay() {
   return (
+    <LivePriceProvider>
     <PayStepProvider>
       <div
         className={`lp ${asap.variable} ${poppins.variable} min-h-screen bg-white font-poppins text-navy`}
@@ -55,7 +56,7 @@ export default function WebinarPay() {
               Almost there. <span className="text-rose">Lock your seat.</span>
             </h1>
             <p className="mt-3 text-center text-[17px] leading-[25px] font-medium text-navy/75">
-              Send {rs(WEBINAR.price)}. Upload the screenshot.
+              Send <Price />. Upload the screenshot.
               <br />
               Done in 2 minutes.
             </p>
@@ -80,18 +81,10 @@ export default function WebinarPay() {
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="font-asap text-[28px] leading-none font-extrabold">
-                    {rs(WEBINAR.price)}
+                    <Price />
                   </p>
-                  {EARLY_BIRD && (
-                    <>
-                      <s className="mt-1 block font-asap text-[15px] font-bold text-muted">
-                        {rs(WEBINAR.regularPrice)}
-                      </s>
-                      <p className="mt-1 text-[10px] font-bold tracking-[1px] text-rose uppercase">
-                        Early-bird
-                      </p>
-                    </>
-                  )}
+                  <Strike className="mt-1 block font-asap text-[15px] font-bold text-muted" />
+                  <EarlyBirdLabel className="mt-1 text-[10px] font-bold tracking-[1px] text-rose uppercase" />
                 </div>
               </div>
 
@@ -148,5 +141,6 @@ export default function WebinarPay() {
         <WebinarFooter className="pb-12" />
       </div>
     </PayStepProvider>
+    </LivePriceProvider>
   );
 }

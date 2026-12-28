@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { createHash } from "node:crypto";
-import { saveWebinarRegistration, receiptAlreadyUsed } from "@/lib/webinar";
+import { saveWebinarRegistration, receiptAlreadyUsed, earlyBirdState } from "@/lib/webinar";
 import { DbUnavailable } from "@/lib/orders";
 import { WEBINAR, WEBINAR_PAY } from "@/lib/webinar.config";
 import { readReceipt } from "@/lib/receipt-read";
@@ -15,8 +15,7 @@ const MAX = 5 * 1024 * 1024;
 const str = (v: FormDataEntryValue | null, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // Who the money must reach. Names are matched in lower case; masked forms like "SHA*** ALI" also pass.
-const RULES: RuleConfig = {
-  price: WEBINAR.price,
+const RULES: Omit<RuleConfig, "price"> = {
   names: ["shazal"],
   // The numbers on the pay page, plus the Easypaisa account behind 0300 0132773: Easypaisa receipts
   // show it as "easypaisa Bank-8086" (confirmed against the Easypaisa statement, 18 Dec 2026).
@@ -77,7 +76,9 @@ export async function POST(req: Request) {
     const bytes = await f.arrayBuffer();
     const hash = createHash("sha256").update(Buffer.from(bytes)).digest("hex");
 
-    const [read, used] = await Promise.all([readReceipt(bytes, f.type), receiptAlreadyUsed(null, hash)]);
+    const [read, used, live] = await Promise.all([readReceipt(bytes, f.type), receiptAlreadyUsed(null, hash), earlyBirdState()]);
+    // After the early-bird sells out the price is the regular one; an early-bird amount goes to "to verify", not blocked.
+    const rules: RuleConfig = { ...RULES, price: live.price, reviewPrices: live.price !== WEBINAR.price ? [WEBINAR.price] : [] };
     let check: Record<string, string>;
     let verdict: ReturnType<typeof checkReceipt> | null = null;
     if (!read) {
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
     } else {
       const txn = read.txn_id?.replace(/\s+/g, "") || null;
       const txnUsed = txn ? (await receiptAlreadyUsed(txn, "-")).txnUsed : false;
-      verdict = checkReceipt(read, RULES, { now: new Date(), txnUsed, imageUsed: used.imageUsed });
+      verdict = checkReceipt(read, rules, { now: new Date(), txnUsed, imageUsed: used.imageUsed });
       check = {
         check: verdict.result === "pass" ? "pass" : verdict.result === "review" ? "review" : "fail",
         check_reason: verdict.result === "pass" ? "" : verdict.reason,
@@ -107,6 +108,7 @@ export async function POST(req: Request) {
       fbp: short(attr.fbp),
       fbc: short(attr.fbc),
       fbclid: short(attr.fbclid),
+      price: live.price,
     });
 
     if (verdict?.result === "block") {
@@ -123,7 +125,7 @@ export async function POST(req: Request) {
         token: process.env.META_CAPI_TOKEN,
         eventName: "Purchase",
         eventId,
-        value: WEBINAR.price,
+        value: live.price,
         currency: "PKR",
         phone: whatsapp,
         fbp: cookie(ck, "_fbp") ?? short(attr.fbp),
