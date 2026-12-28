@@ -29,13 +29,6 @@ function ago(iso: string) {
   return h < 48 ? `${h}h` : `${Math.round(h / 24)}d`;
 }
 
-/** " today" / " yesterday" (Pakistan calendar days) for the reminder text; nothing if older. */
-function startedWhen(iso: string) {
-  const day = (t: number) => new Date(t + 5 * 3600_000).toISOString().slice(0, 10);
-  const days = Math.round((Date.parse(day(Date.now())) - Date.parse(day(Date.parse(iso)))) / 86_400_000);
-  return days === 0 ? " today" : days === 1 ? " yesterday" : "";
-}
-
 export function WebinarRegs({ regs }: { regs: WebinarReg[] | null }) {
   const mine = (regs ?? []).filter((r) => r.utm?.webinar === WEBINAR.id);
   const uploads = mine.filter((r) => r.utm?.stage !== "hold");
@@ -199,12 +192,13 @@ function HoldRow({ r }: { r: WebinarReg }) {
   const [pending, start] = useTransition();
   const first = r.name.split(" ")[0];
   const pay = WEBINAR_PAY[0];
-  // The one reminder message, word for word. Name and "today"/"yesterday" fill in per lead.
+  // The one reminder message, word for word. Same for every lead (works for old and new holds); only the name fills in.
+  // Wording is Shazal's own (29 Dec): short, simple, no day words, so it fits every hold.
   const msg = [
     `Hi ${first}! Team Sheikh Shazal here 👋`,
-    `You started booking${startedWhen(r.created_at)} but didn't finish.`,
-    `Imagine opening Instagram and a brand has messaged YOU:\n"Love your content! We want a paid collab. What's your rate?"`,
-    `No more DMing brands. No more "seen". No more barter.\nOn Sunday, I'll show you exactly how.`,
+    `You started booking your seat for the webinar but didn't finish.`,
+    `Right now every clothing, fashion and jewellery brand needs reels. Imagine those brands messaging YOU for a collab.`,
+    `In the live class, I'll show you the exact strategy to make it happen.`,
     `📅 ${WEBINAR.dateShort} · 8:30 PM · Live on Zoom\n💰 ${rs(WEBINAR.price)}${EARLY_BIRD ? ` (normally ${rs(WEBINAR.regularPrice)})` : ""}${WEBINAR.ticketRefund ? "\n🛡️ Not worth it? Full money back." : NOT_HAPPY ? `\n${NOT_HAPPY}` : ""}`,
     `Send ${rs(WEBINAR.price)} to ${pay.method} ${pay.display} (${pay.title}) and send the screenshot here.`,
     `I'll add you to the group right away.`,
