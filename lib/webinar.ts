@@ -38,7 +38,7 @@ export async function saveWebinarRegistration(r: {
   fbp: string | null;
   fbc: string | null;
   fbclid: string | null;
-  /** The ticket price when they uploaded (Rs 499 early-bird, or the regular price once it sold out). */
+  /** The ticket price when they uploaded (the early-bird price, or the regular price once it sold out). */
   price: number;
 }): Promise<{ id: string }> {
   const client = db();

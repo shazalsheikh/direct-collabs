@@ -7,7 +7,7 @@ import { useLivePrice } from "./LivePrice";
 /**
  * The early-bird line under the price. Shows the real number of early-bird seats left
  * (WEBINAR.earlyBirdSeats minus seats taken, counted live), e.g.
- * "🔥 Only 3 early-bird seats left at Rs 499. Then Rs 999."
+ * "🔥 Only 15 early-bird seats left at Rs 799. Then Rs 999."
  * Until the count arrives (or if it can't be read) it shows "Early-bird price · Limited seats".
  * `strike` puts the struck-through regular price in front of that fallback line.
  */

@@ -78,7 +78,7 @@ export async function POST(req: Request) {
 
     const [read, used, live] = await Promise.all([readReceipt(bytes, f.type), receiptAlreadyUsed(null, hash), earlyBirdState()]);
     // After the early-bird sells out the price is the regular one; an early-bird amount goes to "to verify", not blocked.
-    const rules: RuleConfig = { ...RULES, price: live.price, reviewPrices: live.price !== WEBINAR.price ? [WEBINAR.price] : [] };
+    const rules: RuleConfig = { ...RULES, price: live.price, reviewPrices: [...WEBINAR.oldPrices, WEBINAR.price, WEBINAR.regularPrice].filter((p) => p !== live.price) };
     let check: Record<string, string>;
     let verdict: ReturnType<typeof checkReceipt> | null = null;
     if (!read) {

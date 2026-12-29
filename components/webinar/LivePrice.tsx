@@ -36,7 +36,7 @@ export function useLivePrice() {
   return { ...live, earlyBird: live.price < WEBINAR.regularPrice };
 }
 
-/** "Rs 499" during the early-bird, "Rs 999" once it has sold out. */
+/** The early-bird price (e.g. "Rs 799") while seats are left, "Rs 999" once it has sold out. */
 export function Price() {
   return <>{rs(useLivePrice().price)}</>;
 }
