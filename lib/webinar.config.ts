@@ -23,13 +23,14 @@ export const WEBINAR = {
   /**
    * Early-bird. Tested Rs 999 on 21-22 Dec: payments fell from ~24% to ~5% of form fills, so back to 499 on 22 Dec.
    * 499 sold out 29 Dec (then Rs 999). 30 Dec 2026: early-bird reopened at Rs 799.
+   * 2 Jan 2027: 799 sold out (150 taken); back to Rs 499 for the last day and a half.
    */
-  price: 799,
+  price: 499,
   /**
    * Prices people may have seen earlier (old pages, old reminders). A receipt for one of these goes to
    * "to verify" in /admin instead of being blocked, so you decide by hand.
    */
-  oldPrices: [499, 999],
+  oldPrices: [799, 999],
   /** Shown struck through while `price` is lower (early-bird). Equal to `price`: no strike, no "Early-bird" anywhere. */
   regularPrice: 999,
   /**
@@ -37,8 +38,9 @@ export const WEBINAR = {
    * "Only N early-bird seats left"; at 0 every price switches to `regularPrice` by itself.
    * 29 Dec 2026: set to seats taken at push time + 3 ("Only 3 left", then Rs 999).
    * 30 Dec 2026: 135 taken; set to 150 (15 early-bird seats at Rs 799). Raise it to open more.
+   * 2 Jan 2027: 150 taken; set to 200 (50 early-bird seats at Rs 499).
    */
-  earlyBirdSeats: 150,
+  earlyBirdSeats: 200,
 
   /** The ticket price is taken off the DirectCollabs service fee if you join after the webinar. */
   creditTowardService: true,
